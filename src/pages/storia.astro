@@ -1,0 +1,37 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="La Storia - Viva l'Italia" description="Approfondisci il contesto storico di VIVA L'ITALIA. Esplora la timeline degli eventi chiave della Resistenza italiana tra il 1943 e il 1945." current="storia">
+    <main>
+      <section class="titolo-pagina">
+        <h1 data-i18n-key="story_page_title">La Storia</h1>
+      </section>
+
+      <section class="sezione-contenuto-scuro">
+        <h2 class="titolo-sezione-interna" data-i18n-key="story_timeline_title">Contesto Storico: 1943-1945</h2>      
+
+        <div class="timeline"> 
+          <div class="timeline-item hidden">
+            <div class="timeline-content">
+              <h3 class="timeline-title" data-i18n-key="story_tl1_title">SETTEMBRE 1943: Nascita della Resistenza</h3>
+              <p data-i18n-key="story_tl1_desc">Dopo l'armistizio dell'8 Settembre, l'esercito italiano si dissolve. Le forze tedesche occupano il paese, dando inizio a due anni di brutale occupazione e guerra civile. I primi gruppi partigiani si formano spontaneamente sulle montagne piemontesi.</p>
+            </div>
+          </div>
+          
+          <div class="timeline-item hidden">
+            <div class="timeline-content">
+              <h3 class="timeline-title" data-i18n-key="story_tl2_title">SETTEMBRE-OTTOBRE 1944: La Repubblica dell'Ossola</h3>
+              <p data-i18n-key="story_tl2_desc">In un'audace offensiva, le forze partigiane liberano completamente la Val d'Ossola. Per 40 giorni, la zona diventa un territorio libero, un'esperienza democratica e un simbolo di speranza per tutta l'ITALIA occupata.</p>
+            </div>
+          </div>
+          
+          <div class="timeline-item hidden">
+            <div class="timeline-content">
+              <h3 class="timeline-title" data-i18n-key="story_tl3_title">APRILE 1945: Liberazione</h3>
+              <p data-i18n-key="story_tl3_desc">Mentre le forze alleate sfondano la Linea Gotica, il Comitato di Liberazione Nazionale ordina l'insurrezione generale. Le brigate partigiane, ormai un vero e proprio esercito, liberano le principali città del Nord ITALIA prima dell'arrivo degli Alleati.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+</Base>

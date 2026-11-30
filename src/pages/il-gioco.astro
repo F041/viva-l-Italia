@@ -1,0 +1,114 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="Il Gioco - Viva l'Italia" description="Scopri i dettagli di VIVA L'ITALIA: l'approccio storico rispettoso, le meccaniche di gameplay e i requisiti di sistema per PC." current="il-gioco">
+    <main>
+      <section class="titolo-pagina">
+        <h1 data-i18n-key="game_page_title">Il Gioco</h1>
+      </section>
+
+      <!-- Sezione di introduzione e precisazione -->
+      <section class="contenuto-principale">
+        
+        <!-- Blocco 1: Approccio Storico -->
+        <div class="articolo">
+          <h2 data-i18n-key="game_s1_title">Un Approccio Storico Rispettoso</h2>
+          <p data-i18n-key="game_s1_text1">
+            <em>Viva l'Italia</em> è un'esperienza tattica in prima
+            persona che si prefigge di esplorare il periodo della Resistenza
+            italiana con il massimo rispetto per la sua complessità storica e
+            umana. Il nostro obiettivo è creare un'opera interattiva matura,
+            storicamente informata e lontana da ogni retorica superficiale o
+            controversa.
+          </p>
+          <p data-i18n-key="game_s1_text2">
+            Non si tratta di una glorificazione della violenza, ma di una
+            riflessione sulle scelte difficili, sul coraggio e
+            sull'organizzazione di uomini e donne che hanno combattuto per la
+            libertà. Il gameplay, incentrato sull'infiltrazione e la strategia,
+            vuole premiare l'astuzia, la pianificazione, e occasionalmente l'audacia.
+          </p>
+        </div>
+
+        <!-- Blocco 2: Confronto con Gioventù Ribelle -->
+        <div class="articolo hidden">
+          <blockquote>
+            <p data-i18n-key="game_s1_5_quote">Un altro "Gioventù Ribelle"?!</p>
+          </blockquote>
+          <p data-i18n-key="game_s1_5_text1">
+            Scetticismo accolto. Per chi non lo conoscesse, <em>"Gioventù Ribelle"</em> è stato un videogioco del 2011 legato alle celebrazioni per i 150 anni dell'Unità d'ITALIA, ma il suo sviluppo lo hanno reso una <a href=https://www.youtube.com/watch?v=wF4P3jiHED4 target=\"_blank\">vergogna internazionale</a>.
+          </p>
+          <p data-i18n-key="game_s1_5_text2">
+            <strong>VIVA L'ITALIA nasce dalla passione.</strong> Non si tratta di un progetto istituzionale o una demo studentesca, ma un'opera indipendente. Il gioco vuole onorare la storia e non far ripetere un deja vu italico.
+          </p>
+        </div>
+
+        <!-- NUOVO BLOCCO: Onestà sui limiti -->
+        <div class="articolo hidden">
+            <h2 data-i18n-key="game_s3_title">Però VIVA L'ITALIA avrà dei brutti punti in comune con <em>"Gioventù Ribelle"</em></h2>
+            <p data-i18n-key="game_s3_text1">Saremo diretti: non aspettatevi la grafica di un doppio A. Le nostre risorse sono limitate. Aspettati una grafica vecchia di almeno 10 anni. L'energia è stata investita in caratteristiche del gioco 'meno aggiornabili' dei poligoni.</p>
+            <p data-i18n-key="game_s3_text2">Avrà delle storpiature storiche per adattare la giocabilità ed evitare di renderlo un <em>walking simulator</em>.</p>
+        </div>
+
+
+        
+
+        <!-- Blocco 4: Requisiti di Sistema -->
+        <div class="articolo hidden">
+          <h2 data-i18n-key="game_s2_title">Requisiti di Sistema (PC)</h2>
+          <div class="tabella-requisiti">
+            <div class="colonna-requisiti">
+              <h3 data-i18n-key="game_req_min">Minimi</h3>
+              <ul>
+                <li>
+                  <strong>OS:</strong>
+                  <span data-i18n-key="game_req_os">Windows 10 64-bit</span>
+                </li>
+                <li>
+                  <strong>Processore:</strong>
+                  <span>Intel Core i5-4460 / AMD FX-8350</span>
+                </li>
+                <li><strong>Memoria:</strong> <span>6 GB RAM</span></li>
+                <li>
+                  <strong>Scheda video:</strong>
+                  <span>NVIDIA GTX 760 / AMD Radeon R9 270X</span>
+                </li>
+              <li>
+                <strong>Spazio su disco:</strong>
+                <!-- Struttura Semplificata -->
+                <span id="game-size-min-value">8.33</span> <span data-i18n-key="game_req_disk">GB di spazio disponibile (attuali)</span>
+              </li>
+              </ul>
+            </div>
+            <div class="colonna-requisiti">
+              <h3 data-i18n-key="game_req_rec">Consigliati</h3>
+              <ul>
+                <li>
+                  <strong>OS:</strong>
+                  <span data-i18n-key="game_req_os">Windows 10 64-bit</span>
+                </li>
+                <li>
+                  <strong>Processore:</strong>
+                  <span>Intel Core i7-4790 / AMD Ryzen 5 1600</span>
+                </li>
+                <li><strong>Memoria:</strong> <span>12 GB RAM</span></li>
+                <li>
+                  <strong>Scheda video:</strong>
+                  <span>NVIDIA GTX 1660 / AMD Radeon RX 6600</span>
+                </li>
+              <li>
+                <strong>Spazio su disco:</strong>
+                <!-- Struttura Semplificata -->
+                <span id="game-size-rec-value">10</span> <span data-i18n-key="game_req_disk_ssd">GB di spazio disponibile (SSD consigliato)</span>
+              </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+  <Fragment slot="scripts">
+    <script is:inline src="/static/js/game_info.js"></script>
+  </Fragment>
+</Base>

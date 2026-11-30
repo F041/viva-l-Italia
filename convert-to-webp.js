@@ -2,8 +2,8 @@ const sharp = require('sharp');
 const path = require('path');
 const fs = require('fs');
 
-const inputDir = 'static/img/icons/';
-const outputDir = 'static/img/icons/';
+const inputDir = 'public/static/img/icons/';
+const outputDir = 'public/static/img/icons/';
 
 async function convertImage(inputFile) {
     const inputPath = path.join(inputDir, inputFile);

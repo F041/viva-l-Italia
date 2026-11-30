@@ -1,1 +1,6 @@
 export-site.js
+
+# Astro
+node_modules/
+dist/
+.astro/

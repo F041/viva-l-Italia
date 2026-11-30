@@ -1,0 +1,28 @@
+---
+import Base from '../layouts/Base.astro';
+import donatori from '../../public/static/data/donors.json';
+// La lista dei donatori viene letta in fase di build da public/static/data/donors.json
+---
+<Base title="Gli Svizzeri - Viva l'Italia" description="Un ringraziamento speciale ai finanziatori che, come gli 'Svizzeri' della Resistenza, rendono possibile lo sviluppo di VIVA L'ITALIA." current="svizzeri">
+    <main>
+      <section class="titolo-pagina">
+        <h1 data-i18n-key="svizzeri_page_title">Gli "Svizzeri"</h1>
+      </section>
+
+      <section class="contenuto-principale">
+        <article class="articolo">
+            <p data-i18n-key="svizzeri_intro_1">
+                Nella storia della Resistenza italiana, figure come Alfredo Pizzoni e il CLNAI furono fondamentali. Operando spesso dalla Svizzera, permisero ai partigiani di armarsi, nutrirsi e combattere, raccogliendo e gestendo fondi. 
+            </p>
+            <p data-i18n-key="svizzeri_intro_2">
+                Allo stesso modo, questo progetto non sarebbe possibile senza il supporto diretto dei suoi finanziatori. Ogni contributo, grande o piccolo, è la nafta che alimenta la motivazione lo sviluppo. Questa pagina è dedicata a voi, i nostri "Svizzeri", che credete in questo progetto e ne garantite la sopravvivenza e la crescita.
+            </p>
+            <h2 data-i18n-key="svizzeri_list_title">Ecco i nostri svizzeri</h2>
+
+            <ul class="lista-donatori">
+              {donatori.map((nome) => <li>{nome}</li>)}
+            </ul>
+        </article>
+      </section>
+    </main>
+</Base>

@@ -1,6 +1,6 @@
 ---
-title: Le Brigate Garibaldi nel gioco: creatori del "secondo" risorgimento
-date: 6 Ottobre 2025
+title: 'Le Brigate Garibaldi nel gioco: creatori del "secondo" risorgimento'
+date: 2025-10-06
 author: Il Team di Sviluppo
 ---
 

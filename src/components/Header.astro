@@ -1,0 +1,40 @@
+---
+interface Props {
+  /** Voce di menu da evidenziare (es. 'notizie'); 'home' sulla homepage */
+  current?: string;
+}
+const { current } = Astro.props;
+
+const voci = [
+  { key: 'notizie', href: '/notizie.html', i18n: 'nav_notizie', label: 'Notizie' },
+  { key: 'il-gioco', href: '/il-gioco.html', i18n: 'nav_il_gioco', label: 'Il gioco' },
+  { key: 'storia', href: '/storia.html', i18n: 'nav_storia', label: 'Storia' },
+  { key: 'media', href: '/media.html', i18n: 'nav_media', label: 'Media' },
+  { key: 'svizzeri', href: '/svizzeri.html', i18n: 'nav_svizzeri', label: 'Gli "svizzeri"' },
+];
+---
+<header class="barra-navigazione" role="banner">
+  <nav class="contenitore-nav" role="navigation" aria-label="Navigazione principale">
+    <a href={current === 'home' ? '#' : '/'} class="logo">VIVA L'ITALIA</a>
+
+    <div class="contenitore-menu-desktop" id="menu-mobile">
+      <ul class="link-navigazione">
+        {voci.map((voce) => (
+          <li>
+            <a href={voce.href} class:list={[{ attivo: voce.key === current }]}>
+              <span data-i18n-key={voce.i18n}>{voce.label}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+
+    <button class="icona-menu-hamburger" aria-label="Apri menu" aria-expanded="false" aria-controls="menu-mobile">
+      <span></span><span></span><span></span>
+    </button>
+
+    <a href="https://forms.gle/eDA11S8yDmqAEyX37" target="_blank" rel="noopener noreferrer" data-form-supporto class="pulsante-cta">
+      <span data-i18n-key="nav_acquista">Supporta ora</span>
+    </a>
+  </nav>
+</header>

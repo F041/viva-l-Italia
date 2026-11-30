@@ -1,0 +1,50 @@
+---
+import Base from '../layouts/Base.astro';
+import media from '../data/media.json';
+import it from '../../public/static/lang/it.json';
+
+// La galleria viene costruita qui, in fase di build, da src/data/media.json.
+// Per aggiungere un'immagine: mettila in public/media/ e aggiungi una voce al JSON
+// (+ la didascalia in public/static/lang/it.json ed en.json).
+const traduzioni = it as Record<string, string>;
+const immagini = media.immagini.map((item) => ({
+  ...item,
+  url: item.url.startsWith('/') ? item.url : `/${item.url}`,
+  didascalia: traduzioni[item.caption_key] ?? '',
+}));
+---
+<Base title="Media - Viva l'Italia" description="Guarda la galleria di immagini, screenshot e video del videogioco VIVA L'ITALIA. Immergiti nell'atmosfera della guerriglia partigiana." current="media">
+    <main>
+      <section class="titolo-pagina">
+        <h1 data-i18n-key="media_page_title">Media</h1>
+      </section>
+
+      <section class="contenuto-principale">
+        <div class="griglia-media-estesa" id="galleria-contenitore">
+          {immagini.map((item) => (
+            <a href={item.url} class="elemento-media hidden">
+              <img loading="lazy" src={item.url} alt={item.didascalia} />
+              <div class="overlay-media">
+                <p data-i18n-key={item.caption_key}>{item.didascalia}</p>
+              </div>
+            </a>
+          ))}
+        </div>
+      </section>
+    </main>
+
+  <Fragment slot="dopo-footer">
+    <div class="lightbox" id="lightbox">
+      <button class="lightbox-chiudi">&times;</button>
+      <button class="lightbox-precedente">&#10094;</button>
+      <button class="lightbox-prossimo">&#10095;</button>
+      <div class="lightbox-contenuto">
+        <img src="" class="lightbox-immagine" alt="Immagine ingrandita" />
+      </div>
+    </div>
+  </Fragment>
+
+  <Fragment slot="scripts">
+    <script is:inline src="/static/js/media.js"></script>
+  </Fragment>
+</Base>

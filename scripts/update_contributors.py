@@ -44,7 +44,7 @@ def conta_pagamenti(worksheet, etichetta):
 def update_contributor_count():
     """
     Si connette a Google Sheets, conta le righe dei due fogli
-    che hanno la colonna "donato" valorizzata e aggiorna contributors.txt.
+    che hanno la colonna "donato" valorizzata e aggiorna public/contributors.txt.
     """
     try:
         # --- 1. Autenticazione ---
@@ -81,7 +81,7 @@ def update_contributor_count():
         total_contributors = count_it + count_en
         print(f"Totale contributori pagati calcolato: {total_contributors}")
 
-        output_file = 'contributors.txt'
+        output_file = 'public/contributors.txt'
         with open(output_file, 'w') as f:
             f.write(str(total_contributors))
             

@@ -1,6 +1,6 @@
 ---
-title: Dietro le quinte di Viva l'Italia: costruzione della Resistenza italiana nel gioco
-date: 20 Settembre 2025
+title: "Dietro le quinte di Viva l'Italia: costruzione della Resistenza italiana nel gioco"
+date: 2025-09-20
 author: Il Team di Sviluppo
 ---
 

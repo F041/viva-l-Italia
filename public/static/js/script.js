@@ -8,7 +8,7 @@
   `;
   document.body.appendChild(overlay);
 
-  document.querySelectorAll('a[href$=".html"]').forEach(link => {
+  document.querySelectorAll('a[href$=".html"], a[href="/"]').forEach(link => {
     link.addEventListener('click', async (e) => {
       e.preventDefault();
       overlay.style.pointerEvents = 'all';
@@ -81,13 +81,15 @@
   };
 
   // Listener per APRIRE/CHIUDERE la console
-  // Usa e.code per rilevare la posizione fisica del tasto (Backquote = tasto sotto ESC)
+  // e.code === 'Backquote' = tasto sotto ESC (posizione fisica);
+  // '~' per layout ANSI (USA), '\' per layout ISO (Europa)
   window.addEventListener('keydown', (e) => {
-    // DEBUG: Mostra in console del browser cosa premi
-    console.log("TASTO PREMUTO:", e.key, "| CODE:", e.code);
-    
-    // Apri/chiudi con il tasto sotto ESC (Backquote)
-    if (e.code === 'Backquote') {
+    const tastoConsole = e.code === 'Backquote' || e.key === '~' || e.key === '\\';
+    // Non intercettare il tasto se si sta scrivendo in un altro campo di testo
+    const inAltroCampo = e.target !== consoleInput && e.target.matches && e.target.matches('input, textarea, [contenteditable]');
+
+    // Apri/chiudi la console
+    if (tastoConsole && !inAltroCampo) {
       e.preventDefault();
       const isVisible = consolePanel.style.display === 'block';
       consolePanel.style.display = isVisible ? 'none' : 'block';
@@ -124,30 +126,6 @@
     }
   });
 })();
-
-window.addEventListener('keydown', (e) => {
-  // Converte il tasto in base al layout
-  const key = e.key;
-  const code = e.code;
-  
-  // ~ per layout ANSI (USA)
-  // \ per layout ISO (Europa)
-  // Inoltre: tolgo il preventDefault per non bloccare la scrittura
-  if (key === '~' || key === '\\' || code === 'Backquote') {
-    consolePanel.style.display = consolePanel.style.display === 'none' ? 'block' : 'none';
-    if (consolePanel.style.display === 'block') {
-      consoleInput.focus();
-      e.preventDefault(); // Blocca solo se stiamo aprendo la console
-    }
-  }
-});
-
-// Aggiungi anche il supporto per ESC (molto europeo)
-document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && consolePanel.style.display === 'block') {
-    consolePanel.style.display = 'none';
-  }
-});
 
 
 // --- BLOCCO MENU HAMBURGER ---
@@ -256,14 +234,14 @@ document.addEventListener('keydown', (e) => {
     let promessaConfigCrowdfunding = null;
 
     const loadTranslations = async (lang) => {
-        const response = await fetch(`./static/lang/${lang}.json`);
+        const response = await fetch(`/static/lang/${lang}.json`);
         if (!response.ok) throw new Error(`File di traduzione non trovato: ${lang}.json`);
         translations = await response.json();
     };
 
     const caricaConfigCrowdfunding = () => {
         if (!promessaConfigCrowdfunding) {
-            promessaConfigCrowdfunding = fetch('./static/data/crowdfunding.json')
+            promessaConfigCrowdfunding = fetch('/static/data/crowdfunding.json')
                 .then(response => {
                     if (!response.ok) throw new Error(`status ${response.status}`);
                     return response.json();

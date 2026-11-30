@@ -1,0 +1,49 @@
+name: Pubblica il sito (Astro → GitHub Pages)
+
+on:
+  # A ogni push su main (nuovi articoli, modifiche alle pagine, ...)
+  push:
+    branches: [main]
+  # Dopo l'aggiornamento notturno dei contributori: i commit fatti da una Action
+  # non fanno partire altri workflow, quindi lo agganciamo qui esplicitamente.
+  workflow_run:
+    workflows: ['Aggiorna Conteggio Contributori']
+    types: [completed]
+  # Avvio manuale dalla tab "Actions" di GitHub
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Un solo deploy alla volta; quelli in coda non vengono annullati a metà
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    # Dopo l'aggiornamento contributori, pubblica solo se quello è andato a buon fine
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          # Con workflow_run prende l'ultima versione di main (con il commit dei contributori)
+          ref: main
+
+      - name: Installa, compila e carica il sito
+        uses: withastro/action@v6
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Pubblica su GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

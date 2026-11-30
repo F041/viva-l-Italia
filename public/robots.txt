@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://viva-litalia.com/sitemap.xml

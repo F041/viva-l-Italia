@@ -13,7 +13,7 @@
 
         try {
             // Carica il valore per i requisiti minimi
-            const responseMin = await fetch('static/data/game_size_current.txt');
+            const responseMin = await fetch('/static/data/game_size_current.txt');
             if (responseMin.ok) {
                 const value = await responseMin.text();
                 minElement.textContent = value.trim();
@@ -24,7 +24,7 @@
 
         try {
             // Carica il valore per i requisiti raccomandati
-            const responseRec = await fetch('static/data/game_size_estimated.txt');
+            const responseRec = await fetch('/static/data/game_size_estimated.txt');
             if (responseRec.ok) {
                 const value = await responseRec.text();
                 recElement.textContent = value.trim();

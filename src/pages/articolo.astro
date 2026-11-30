@@ -1,0 +1,24 @@
+---
+// Compatibilità con i vecchi link "articolo.html?id=<nome-file>":
+// reindirizza alla nuova pagina statica /notizie/<nome-file>.html
+import Base from '../layouts/Base.astro';
+import { getNotizie, urlNotizia } from '../lib/notizie';
+
+const notizie = await getNotizie();
+const idValidi = notizie.map((n) => n.id);
+---
+<Base title="Notizie - Viva l'Italia" noindex>
+  <script slot="head" is:inline define:vars={{ idValidi }}>
+    var id = new URLSearchParams(window.location.search).get('id');
+    window.location.replace(id && idValidi.indexOf(id) !== -1 ? '/notizie/' + id + '.html' : '/notizie.html');
+  </script>
+
+    <main>
+        <section class="contenuto-principale">
+            <p>Questa pagina è stata spostata. <a href="/notizie.html">Vai alle notizie</a>.</p>
+            <ul>
+              {notizie.map((n) => <li><a href={urlNotizia(n)}>{n.data.title}</a></li>)}
+            </ul>
+        </section>
+    </main>
+</Base>

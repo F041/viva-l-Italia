@@ -1,81 +1,11 @@
-<!DOCTYPE html>
-<html lang="it">
-  <head>
-    <link rel="icon" href="favicon.ico">
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Media - Viva l'Italia</title>
-    <meta name="description" content="Guarda la galleria di immagini, screenshot e video del videogioco VIVA L'ITALIA. Immergiti nell'atmosfera della guerriglia partigiana." />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="preload" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'">
-    <link rel="stylesheet" href="static/css/main.css" />
-<meta name="google-site-verification" content="TVrxyNXLxV0Fs4JAjhcfPV562DKiG6gL_2mJ1GztHNY" />
-<!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-N4ZM84QNL5"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-
-  gtag('config', 'G-N4ZM84QNL5');
-</script>
-</head>
-  <body>
-    <!-- Header: aggiorniamo i link -->
-    <header class="barra-navigazione" role="banner">
-      <nav
-        class="contenitore-nav"
-        role="navigation"
-        aria-label="Navigazione principale"
-      >
-        <a href="index.html" class="logo">VIVA L'ITALIA</a>
-        <div class="contenitore-menu-desktop" id="menu-mobile">
-<ul class="link-navigazione">
-            <li><a href="notizie.html"><span data-i18n-key="nav_notizie">Notizie</span></a></li>
-            <li><a href="il-gioco.html"><span data-i18n-key="nav_il_gioco">Il gioco</span></a></li>
-            <li><a href="storia.html"><span data-i18n-key="nav_storia">Storia</span></a></li>
-            <li><a href="media.html"><span data-i18n-key="nav_media">Media</span></a></li>
-            <li><a href="svizzeri.html"><span data-i18n-key="nav_svizzeri">Gli "svizzeri"</span></a></li>
-          </ul>
-
-        </div>
-        <button
-          class="icona-menu-hamburger"
-          aria-label="Apri menu"
-          aria-expanded="false"
-          aria-controls="menu-mobile"
-        >
-          <span></span><span></span><span></span>
-        </button>
-<a href="https://forms.gle/eDA11S8yDmqAEyX37" 
-   target="_blank" 
-   rel="noopener noreferrer" 
-   data-form-supporto
-   class="pulsante-cta">
-   <span data-i18n-key="nav_acquista">Supporta ora</span>
-</a>
-      </nav>
-    </header>
-
-    <main>
-      <section class="titolo-pagina">
-        <h1 data-i18n-key="media_page_title">Media</h1>
-      </section>
-
-      <section class="contenuto-principale">
-        <div class="griglia-media-estesa" id="galleria-contenitore"></div>
-      </section>
-    </main>
-
-    <!-- Footer -->
+<!-- Footer comune a tutte le pagine -->
     <footer class="piede-di-pagina" role="contentinfo">
       <div class="contenitore-footer">
         <div class="info-legali">
           <p data-i18n-key="footer_copyright">
             &copy; 2026 Viva l'Italia. Tutti i diritti riservati.
           </p>
-            <p><a href="privacy.html"><span data-i18n-key="footer_privacy_policy">INFORMATIVA SULLA PRIVACY</span></a></p>
+            <p><a href="/privacy.html"><span data-i18n-key="footer_privacy_policy">INFORMATIVA SULLA PRIVACY</span></a></p>
           <p data-i18n-key="footer_disclaimer"></p>
         </div>
 
@@ -88,7 +18,7 @@
           />
           <img
             id="pegi-violence-debug"
-            src="static\img\icons\PEGI_violence.webp"
+            src="/static/img/icons/PEGI_violence.webp"
             alt="Icona violenza"
             title="Violenza"
             style="
@@ -175,20 +105,5 @@
             />
           </a>
         </div>
-    </footer>
-
-    <!-- NUOVA STRUTTURA HTML PER LA LIGHTBOX (aggiungere prima degli script) -->
-    <div class="lightbox" id="lightbox">
-      <button class="lightbox-chiudi">&times;</button>
-      <button class="lightbox-precedente">&#10094;</button>
-      <button class="lightbox-prossimo">&#10095;</button>
-      <div class="lightbox-contenuto">
-        <img src="" class="lightbox-immagine" alt="Immagine ingrandita" />
       </div>
-    </div>
-
-    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
-    <script src="static/js/script.js"></script>
-    <script src="static/js/media.js"></script>
-  </body>
-</html>
+    </footer>

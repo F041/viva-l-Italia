@@ -56,8 +56,8 @@
         try {
             // 1. Eseguiamo entrambe le richieste di rete in parallelo
             const [contributorsResponse, donationsResponse] = await Promise.all([
-                fetch('contributors.txt').catch(e => e), // Continua anche se fallisce
-                fetch('donations-log.txt').catch(e => e) // Continua anche se fallisce
+                fetch('/contributors.txt').catch(e => e), // Continua anche se fallisce
+                fetch('/donations-log.txt').catch(e => e) // Continua anche se fallisce
             ]);
 
             // 2. Calcoliamo il totale dalle vendite standard

@@ -1,0 +1,35 @@
+---
+import Base from '../layouts/Base.astro';
+import { getNotizie, urlNotizia, formattaData, estrattoHtml } from '../lib/notizie';
+
+const notizie = await getNotizie();
+---
+<Base title="Notizie - Viva l'Italia" description="Leggi le ultime notizie e gli aggiornamenti sullo sviluppo del videogioco tattico VIVA L'ITALIA. Segui il nostro viaggio dalla fase concettuale al lancio." current="notizie">
+    <main>
+        <section class="titolo-pagina">
+            <h1 data-i18n-key="news_page_title">Notizie e aggiornamenti</h1>
+        </section>
+
+        <section class="contenuto-principale">
+            <div id="articoli-contenitore">
+              {notizie.length === 0 && <p data-i18n-key="news_no_articles">Nessuna notizia al momento.</p>}
+              {notizie.map((notizia) => (
+                <article class="articolo hidden">
+                  <h2><a href={urlNotizia(notizia)}>{notizia.data.title}</a></h2>
+                  <div class="meta-info">
+                    <span><time datetime={notizia.data.date.toISOString().slice(0, 10)}>{formattaData(notizia.data.date)}</time></span> | <span>{notizia.data.author}</span>
+                  </div>
+                  <div class="estratto-articolo" set:html={estrattoHtml(notizia)} />
+                  <a href={urlNotizia(notizia)} class="leggi-tutto-btn" data-i18n-key="news_read_more">
+                    Leggi tutto
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M16.1716 10.9999L10.8076 5.63589L12.2218 4.22168L20 11.9999L12.2218 19.778L10.8076 18.3638L16.1716 12.9999H4V10.9999H16.1716Z"></path></svg>
+                  </a>
+                </article>
+              ))}
+            </div>
+            <div class="contenitore-link-ritorno">
+                <a href="/" class="link-ritorno" data-i18n-key="news_back_home">&larr; Torna alla Homepage</a>
+            </div>
+        </section>
+    </main>
+</Base>

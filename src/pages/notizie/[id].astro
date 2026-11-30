@@ -1,0 +1,50 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { getNotizie, formattaData, descrizione, type Notizia } from '../../lib/notizie';
+
+// Una pagina statica per ogni articolo: /notizie/<nome-file>.html
+export async function getStaticPaths() {
+  const notizie = await getNotizie();
+  return notizie.map((notizia) => ({ params: { id: notizia.id }, props: { notizia } }));
+}
+
+const { notizia } = Astro.props as { notizia: Notizia };
+const { Content } = await render(notizia);
+const { title, date, author, image } = notizia.data;
+const testoDescrizione = descrizione(notizia);
+
+// Dati strutturati per Google (articolo)
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: title,
+  description: testoDescrizione,
+  datePublished: date.toISOString(),
+  author: { '@type': 'Organization', name: author },
+  publisher: { '@type': 'Organization', name: "Viva l'Italia" },
+  image: new URL(image ?? '/media/ssmainmenu.webp', Astro.site).href,
+  mainEntityOfPage: new URL(Astro.url.pathname, Astro.site).href,
+};
+---
+<Base title={`${title} - Viva l'Italia`} description={testoDescrizione} current="notizie" ogType="article" image={image} publishedTime={date}>
+  <script slot="head" is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+
+    <main>
+        <section class="contenuto-principale">
+            <div id="articolo-singolo-contenitore">
+                <article class="articolo">
+                    <h1>{title}</h1>
+                    <div class="meta-info">
+                        <span><time datetime={date.toISOString().slice(0, 10)}>{formattaData(date)}</time></span> | <span>{author}</span>
+                    </div>
+                    <Content />
+                </article>
+            </div>
+
+            <div class="contenitore-link-ritorno">
+                <a href="/notizie.html" class="link-ritorno" data-i18n-key="news_back_list">&larr; Tutte le notizie</a>
+            </div>
+        </section>
+    </main>
+</Base>
