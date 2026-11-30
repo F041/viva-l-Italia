@@ -68,8 +68,10 @@
     "game_req_rec": "Recommended",
     "game_req_os": "Windows 10 64-bit"
     ,
-"game_req_disk": "GB available space (current)",
-    "game_req_disk_ssd": "GB available space (SSD recommended)"
+    "game_req_build_size_label": "Current build size:",
+    "game_req_disk_label": "Storage:",
+    "game_req_disk": "GB (approx.)",
+    "game_req_disk_ssd": "GB free (SSD recommended)"
     ,
 
     "story_page_title": "The Story",

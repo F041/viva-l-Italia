@@ -69,8 +69,10 @@
     "game_req_min": "Minimi",
     "game_req_rec": "Consigliati",
     "game_req_os": "Windows 10 64-bit",
-"game_req_disk": "GB di spazio disponibile (attuali)",
-    "game_req_disk_ssd": "GB di spazio disponibile (SSD consigliato)"
+    "game_req_build_size_label": "Dimensione attuale:",
+    "game_req_disk_label": "Spazio su disco:",
+    "game_req_disk": "GB circa",
+    "game_req_disk_ssd": "GB liberi (SSD consigliato)"
     ,
     "story_page_title": "La Storia",
     "story_timeline_title": "Contesto Storico: 1943-1945",
