@@ -2,6 +2,10 @@
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 
+// Anteprima social predefinita: JPG 1200x630, il formato che leggono tutti
+// (Facebook, LinkedIn, WhatsApp, Telegram, Discord, X)
+const IMMAGINE_SOCIAL_PREDEFINITA = '/static/img/og-default.jpg';
+
 interface Props {
   /** Testo del <title> */
   title: string;
@@ -23,7 +27,7 @@ const {
   title,
   description = "Sito ufficiale di VIVA L'ITALIA, un gioco tattico sulla Resistenza italiana. Scopri il gameplay, la storia e supporta lo sviluppo.",
   current,
-  image = '/media/ssmainmenu.webp',
+  image = IMMAGINE_SOCIAL_PREDEFINITA,
   ogType = 'website',
   publishedTime,
   noindex = false,
@@ -53,6 +57,13 @@ const immagineAssoluta = new URL(image, Astro.site).href;
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={immagineAssoluta} />
+    {image === IMMAGINE_SOCIAL_PREDEFINITA && (
+      <>
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta property="og:image:alt" content="Viva l'Italia: fucile, pane e cappello partigiano sul tavolo del menu principale del gioco" />
+      </>
+    )}
     {publishedTime && <meta property="article:published_time" content={publishedTime.toISOString()} />}
     <meta name="twitter:card" content="summary_large_image" />
 

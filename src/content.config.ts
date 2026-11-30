@@ -13,7 +13,8 @@ const notizie = defineCollection({
     author: z.string().default('Il Team di Sviluppo'),
     // Facoltativa: testo per Google e per l'anteprima social. Se manca, viene generata dall'articolo.
     description: z.string().optional(),
-    // Facoltativa: immagine per l'anteprima social, percorso dentro public/ (es. /media/ss1.webp)
+    // Facoltativa: immagine per l'anteprima social, percorso dentro public/
+    // (meglio JPG/PNG 1200x630, es. /media/notizie/nuova-demo.jpg)
     image: z.string().optional(),
     // true = articolo non pubblicato (bozza)
     draft: z.boolean().default(false),

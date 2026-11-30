@@ -23,7 +23,7 @@ const jsonLd = {
   datePublished: date.toISOString(),
   author: { '@type': 'Organization', name: author },
   publisher: { '@type': 'Organization', name: "Viva l'Italia" },
-  image: new URL(image ?? '/media/ssmainmenu.webp', Astro.site).href,
+  image: new URL(image ?? '/static/img/og-default.jpg', Astro.site).href,
   mainEntityOfPage: new URL(Astro.url.pathname, Astro.site).href,
 };
 ---
