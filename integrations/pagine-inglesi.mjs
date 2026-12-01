@@ -1,34 +1,38 @@
-// Integrazione Astro: dopo la build genera le pagine inglesi in /en/.
+// Integrazione Astro: dopo la build scrive i testi definitivi nelle pagine.
 //
-// Per ogni pagina elencata in src/i18n/pagine.mjs prende l'HTML italiano già compilato
-// e fa in anticipo, sul server, quello che translatePage() (public/static/js/script.js)
-// fa nel browser: sostituisce il contenuto di ogni elemento con data-i18n-key con il testo
-// di public/static/lang/en.json, segnaposto inclusi ({prezzo_contributo}, {year}, ...).
-// In più aggiorna lingua, titolo, descrizione, URL canonico e link interni.
+// 1. Pagine italiane (tutte, articoli compresi): il contenuto di ogni elemento con
+//    data-i18n-key viene sostituito con il testo di public/static/lang/it.json.
+//    Così fa fede solo it.json: il testo scritto dentro i file .astro è un semplice
+//    segnaposto e non può restare indietro rispetto a quello che vede il visitatore.
+// 2. Pagine inglesi in /en/ (elenco in src/i18n/pagine.mjs): stessa cosa con en.json,
+//    più lingua, titolo, descrizione, URL canonico e link interni.
 //
-// Così Google trova la versione inglese già scritta, e i visitatori non vedono il cambio di lingua.
+// È quello che translatePage() (public/static/js/script.js) fa nel browser, fatto in
+// anticipo: Google trova i testi già scritti e i visitatori non vedono il cambio di testo.
 
-import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import { readFile, writeFile, mkdir, readdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { parse } from 'node-html-parser';
 import { PAGINE_TRADOTTE, MAPPA_IT_EN } from '../src/i18n/pagine.mjs';
 
-const LINGUA = 'en';
-
 // --- Segnaposto: stessa logica di costruisciSegnaposto() in script.js ---
 
-const formattaPrezzo = (valore) => `€${valore.toFixed(2)}`;
-
-const formattaImportoLivello = (valore) => {
-  if (valore >= 5000) {
-    const migliaia = valore / 1000;
-    return `€${Number.isInteger(migliaia) ? migliaia : migliaia.toFixed(1)}K`;
-  }
-  return `€${valore}`;
+const formattaPrezzo = (valore, lang) => {
+  const numero = valore.toFixed(2);
+  return lang === 'en' ? `€${numero}` : `${numero.replace('.', ',')}€`;
 };
 
-function formattaDurataSviluppo(dataInizio) {
+const formattaImportoLivello = (valore, lang) => {
+  let numero = `${valore}`;
+  if (valore >= 5000) {
+    const migliaia = valore / 1000;
+    numero = `${Number.isInteger(migliaia) ? migliaia : migliaia.toFixed(1)}K`;
+  }
+  return lang === 'en' ? `€${numero}` : `${numero}€`;
+};
+
+function formattaDurataSviluppo(dataInizio, lang) {
   const inizio = new Date(dataInizio);
   if (Number.isNaN(inizio.getTime())) return null;
   const oggi = new Date();
@@ -37,32 +41,35 @@ function formattaDurataSviluppo(dataInizio) {
   if (mesiTotali < 0) mesiTotali = 0;
   const anni = Math.floor(mesiTotali / 12);
   const mesi = mesiTotali % 12;
+  const en = lang === 'en';
   const conta = (n, uno, molti) => `${n} ${n === 1 ? uno : molti}`;
-  if (anni === 0 && mesi === 0) return 'less than a month';
-  if (anni === 0) return conta(mesi, 'month', 'months');
-  if (mesi === 0) return conta(anni, 'year', 'years');
-  return `${conta(anni, 'year', 'years')} and ${conta(mesi, 'month', 'months')}`;
+  const testoAnni = conta(anni, en ? 'year' : 'anno', en ? 'years' : 'anni');
+  const testoMesi = conta(mesi, en ? 'month' : 'mese', en ? 'months' : 'mesi');
+  if (anni === 0 && mesi === 0) return en ? 'less than a month' : 'meno di un mese';
+  if (anni === 0) return testoMesi;
+  if (mesi === 0) return testoAnni;
+  return `${testoAnni} ${en ? 'and' : 'e'} ${testoMesi}`;
 }
 
-const formattaMeseAnno = (dataISO) => {
+const formattaMeseAnno = (dataISO, lang) => {
   const data = new Date(dataISO);
   if (Number.isNaN(data.getTime())) return null;
-  return new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric' }).format(data);
+  return new Intl.DateTimeFormat(lang === 'en' ? 'en-US' : 'it-IT', { month: 'long', year: 'numeric' }).format(data);
 };
 
-function costruisciSegnaposto(config) {
+function costruisciSegnaposto(config, lang) {
   const segnaposto = { year: new Date().getFullYear() };
-  if (typeof config.prezzoContributo === 'number') segnaposto.prezzo_contributo = formattaPrezzo(config.prezzoContributo);
-  if (typeof config.prezzoFinale === 'number') segnaposto.prezzo_finale = formattaPrezzo(config.prezzoFinale);
-  if (typeof config.obiettivoFinale === 'number') segnaposto.obiettivo = formattaImportoLivello(config.obiettivoFinale);
+  if (typeof config.prezzoContributo === 'number') segnaposto.prezzo_contributo = formattaPrezzo(config.prezzoContributo, lang);
+  if (typeof config.prezzoFinale === 'number') segnaposto.prezzo_finale = formattaPrezzo(config.prezzoFinale, lang);
+  if (typeof config.obiettivoFinale === 'number') segnaposto.obiettivo = formattaImportoLivello(config.obiettivoFinale, lang);
   for (const milestone of config.milestones ?? []) {
     if (milestone?.key && typeof milestone.target === 'number') {
-      segnaposto[`${milestone.key}_importo`] = formattaImportoLivello(milestone.target);
+      segnaposto[`${milestone.key}_importo`] = formattaImportoLivello(milestone.target, lang);
     }
   }
   if (config.dataInizioSviluppo) {
-    const dataInizio = formattaMeseAnno(config.dataInizioSviluppo);
-    const durata = formattaDurataSviluppo(config.dataInizioSviluppo);
+    const dataInizio = formattaMeseAnno(config.dataInizioSviluppo, lang);
+    const durata = formattaDurataSviluppo(config.dataInizioSviluppo, lang);
     if (dataInizio) segnaposto.data_inizio_sviluppo = dataInizio;
     if (durata) segnaposto.durata_sviluppo = durata;
   }
@@ -76,20 +83,27 @@ const escapeAttributo = (testo) => testo.replace(/&/g, '&amp;').replace(/"/g, '&
 
 // --- Trasformazione di una pagina ---
 
-function traduciPagina(html, pagina, traduzioni, segnaposto, site) {
-  // node-html-parser non conserva il doctype: lo togliamo e lo rimettiamo
+// node-html-parser non conserva il doctype: lo togliamo e lo rimettiamo
+function analizza(html) {
   const doctype = html.match(/^\s*<!doctype[^>]*>/i)?.[0] ?? '<!doctype html>';
-  const radice = parse(html.slice(doctype.length), { comment: true });
+  return { doctype, radice: parse(html.slice(doctype.length), { comment: true }) };
+}
 
-  radice.querySelector('html')?.setAttribute('lang', LINGUA);
-
-  // Testi: come translatePage() nel browser (le chiavi vuote o mancanti lasciano il testo italiano)
+// Testi: come translatePage() nel browser (le chiavi vuote o mancanti lasciano il testo com'è)
+function applicaTesti(radice, traduzioni, segnaposto) {
   let chiaviMancanti = 0;
   for (const elemento of radice.querySelectorAll('[data-i18n-key]')) {
     const testo = traduzioni[elemento.getAttribute('data-i18n-key')];
     if (!testo) { chiaviMancanti++; continue; }
     elemento.set_content(sostituisciSegnaposto(testo, segnaposto));
   }
+  return chiaviMancanti;
+}
+
+function traduciPagina(html, pagina, traduzioni, segnaposto, site) {
+  const { doctype, radice } = analizza(html);
+  radice.querySelector('html')?.setAttribute('lang', 'en');
+  const chiaviMancanti = applicaTesti(radice, traduzioni, segnaposto);
 
   // <head>: titolo, descrizione, anteprime social, URL canonico
   const urlEn = new URL(pagina.en, site).href;
@@ -126,9 +140,27 @@ export default function pagineInglesi() {
       'astro:build:done': async ({ dir, logger }) => {
         const cartellaDist = fileURLToPath(dir);
         const radiceProgetto = path.resolve(fileURLToPath(import.meta.url), '../..');
-        const traduzioni = JSON.parse(await readFile(path.join(radiceProgetto, 'public/static/lang/en.json'), 'utf8'));
-        const config = JSON.parse(await readFile(path.join(radiceProgetto, 'public/static/data/crowdfunding.json'), 'utf8'));
-        const segnaposto = costruisciSegnaposto(config);
+        const leggiJson = async (file) => JSON.parse(await readFile(path.join(radiceProgetto, file), 'utf8'));
+        const config = await leggiJson('public/static/data/crowdfunding.json');
+
+        // 1. Pagine italiane: testi da it.json (prima delle inglesi, che partono da queste)
+        const it = await leggiJson('public/static/lang/it.json');
+        const segnapostoIt = costruisciSegnaposto(config, 'it');
+        const fileIt = (await readdir(cartellaDist, { recursive: true }))
+          .filter((f) => f.endsWith('.html') && !f.split(path.sep).includes('en'));
+        for (const file of fileIt) {
+          const percorso = path.join(cartellaDist, file);
+          const { doctype, radice } = analizza(await readFile(percorso, 'utf8'));
+          if (!radice.querySelector('[data-i18n-key]')) continue;
+          const mancanti = applicaTesti(radice, it, segnapostoIt);
+          await writeFile(percorso, `${doctype}\n${radice.toString()}`);
+          if (mancanti) logger.warn(`${file}: ${mancanti} testi senza voce in it.json`);
+        }
+        logger.info(`testi di it.json applicati a ${fileIt.length} pagine italiane`);
+
+        // 2. Pagine inglesi
+        const traduzioni = await leggiJson('public/static/lang/en.json');
+        const segnaposto = costruisciSegnaposto(config, 'en');
 
         for (const pagina of PAGINE_TRADOTTE) {
           const html = await readFile(path.join(cartellaDist, pagina.file), 'utf8');

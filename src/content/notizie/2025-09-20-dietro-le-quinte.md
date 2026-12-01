@@ -5,7 +5,7 @@ author: Il Team di Sviluppo
 ---
 
 L'autore del progetto del gioco gioca a giochi di guerra dal 2000, dall'età di 5 anni, a partire da Medal of Honor Underground, ma soprattutto il primo Call of Duty prestato da suo *cuggino*. 
-Fra decine di titoli giocati e qualche migliaio di ore di gioco, più che altro online, con ambientazioni che vanno dal Vietnam all Normandia, unito alla lettura del libro *Il monte Rosa è sceso a Milano*, si è accorto come la Resistenza in generale è un contesto di gioco sotto rappresentato. Non solo per ragioni politiche. La Resistenza francese ha avuto più copertura di quella italiana, ma lì, si sa, sono *più patriottici*. 
+Fra decine di titoli giocati e qualche migliaio di ore di gioco, più che altro online, con ambientazioni che vanno dal Vietnam alla Normandia, unito alla lettura del libro *Il monte Rosa è sceso a Milano*, si è accorto di come la Resistenza in generale sia un contesto di gioco sotto rappresentato. Non solo per ragioni politiche. La Resistenza francese ha avuto più copertura di quella italiana, ma lì, si sa, sono *più patriottici*. 
 
 **Un progetto nato per ricordare**
 
@@ -14,18 +14,18 @@ Fra decine di titoli giocati e qualche migliaio di ore di gioco, più che altro 
 
 ## Dalle fonti storiche al gameplay
 
-La fase di ricerca ha coinvolto varie fonti: il già citato *Il monte Rosa è sceso a Milano*, pagine dell'ANPI, documenti d'epoca, pagine wikipedia, forum di settore, per acquisire dettagli autentici: nomi di luoghi, tipologie di armamenti, oggetti di uso quotidiano. La prima missione, *Le Armi Negate*, prende spunto dalla vicenda di Vincenzo Moscatelli del libro (guarda su) che ha scritto con Pietro Secchia. 
+La fase di ricerca ha coinvolto varie fonti: il già citato *Il monte Rosa è sceso a Milano*, pagine dell'ANPI, documenti d'epoca, pagine wikipedia, forum di settore, per acquisire dettagli autentici: nomi di luoghi, tipologie di armamenti, oggetti di uso quotidiano. La prima missione, *Le Armi Negate*, prende spunto dalla vicenda di Vincenzo Moscatelli raccontata nel libro già citato, che ha scritto con Pietro Secchia. 
 
-Per le fonti usate e una questione aritmetica, il gioco si concentra sulla brigata Garibaldi, i partigiani comunisti. Si troveranno anche riferiemnti di altri gruppi partigiani, come ad esempio quelli riconosciuti e supportati dagli Alleati: la divisione Valtoce dei fratelli Di Dio. 
+Per le fonti usate e una questione aritmetica, il gioco si concentra sulla brigata Garibaldi, i partigiani comunisti. Si troveranno anche riferimenti ad altri gruppi partigiani, come ad esempio quelli riconosciuti e supportati dagli Alleati: la divisione Valtoce dei fratelli Di Dio. 
 
 Trasformare la storia in meccaniche giocabili è stata la sfida tecnica ed etica principale. 
 Il gioco ha un sistema *stealth* che valorizza postura, distanza e rumore: il giocatore deve pianificare e osservare, proprio come avrebbe fatto un partigiano che poteva perdere la vita da un momento all'altro. Anche la scarsità di munizioni e la gestione del cibo sono parte integrante del design, perché tra le armi dei nemici dei partigiani c'era anche la fame.
 
 Oltre le sfide tecniche si sono presentate anche quelle narrative.
-Come tradurre il dubbio di prendere le armi quando gli Alleati avrebbero comunque risalito l'Italia? Davanti lo schermo c'è una persona, magari un tuo nonno, che non può permettersi di sbagliare perché a fine azione vuole tornare dai suoi affetti. C'è poi il coraggio della scelta di diventare partigiano nonostante le conseguenze, sapendo che comunque qualcuno stava liberando l'Italia dal basso.
+Come tradurre il dubbio di prendere le armi quando gli Alleati avrebbero comunque risalito l'Italia? Davanti allo schermo c'è una persona, magari un tuo nonno, che non può permettersi di sbagliare perché a fine azione vuole tornare dai suoi affetti. C'è poi il coraggio della scelta di diventare partigiano nonostante le conseguenze, sapendo che comunque qualcuno stava liberando l'Italia dal basso.
 
 
-Le mappe si basano su cartografie storiche e fotografie d'epoca, detenute da varie associazioni. La topografia reale, pressoché inalterata ad oggi, dà profondita artistica ma anche tattica: sentieri di montagna, piccole borgate, boschi fitti. 
+Le mappe si basano su cartografie storiche e fotografie d'epoca, detenute da varie associazioni. La topografia reale, pressoché inalterata ad oggi, dà profondità artistica ma anche tattica: sentieri di montagna, piccole borgate, boschi fitti. 
 
 Bilanciare rigore storico e giocabilità è stato un atto di equilibrio. Alcuni eventi e strutture narrative sono ispirati a fatti reali; altri sono stati adattati o condensati per ragioni di ritmo, prestazioni e chiarezza ludica. Ad esempio, nelle missioni non ci si può portare dietro un intero Distaccamento (30-60 partigiani) ma appunto una Squadra, ma non di 10-20 partigiani, ma meno. 
 
@@ -34,7 +34,7 @@ Bilanciare rigore storico e giocabilità è stato un atto di equilibrio. Alcuni 
 
 Il gioco vuole ricordare prima di tutto le persone, poi gli eventi. Per questo ogni schermata di morte può mostrare una citazione reale di un partigiano o sulla Resistenza. All'interno dei Rifugi i giocatori troveranno lettere, canzoni partigiane rivisitate.
 
-Il gioco è pensato anche come strumento educativo leggero, un po' come Kerbal Space Program: invoglia a leggere, cercare fonti e approfondire. Chi scopre la Resistenza attraverso il gioco può poi avvicinarsi alle fonti reali con maggiore interesse, oltre al capire con acquisita sensibilità il nome di certe vie dei posti dove viviamo.
+Il gioco è pensato anche come strumento educativo leggero, un po' come Kerbal Space Program: invoglia a leggere, cercare fonti e approfondire. Chi scopre la Resistenza attraverso il gioco può poi avvicinarsi alle fonti reali con maggiore interesse, oltre a capire con acquisita sensibilità il nome di certe vie dei posti dove viviamo.
 
 Raccontare la Resistenza con tatto senza rinunciare al linguaggio videoludico è una sfida. *Viva l'Italia* vuole essere un ponte tra memoria e interattività, non un documentario. Ogni missione, ogni scelta, ogni fallimento è pensato per ricordare che la libertà si conquista con solidarietà, coraggio e ingegno. Ed ha un prezzo.
 

@@ -11,7 +11,7 @@ Le Brigate Garibaldi nacquero nell’autunno del 1943 come formazioni partigiane
 Il loro nome omaggia Giuseppe Garibaldi, eroe dell’Unità nazionale e dei due mondi, simbolo di patriottismo, libertà e uno dei responsabili del primo risorgimento. 
 
 I Garibaldini si distinguevano per una struttura militare più rigida rispetto ad altre formazioni:  
-- **comandanti politici e militari** a ogni livello,  ad esempio comandante (es. Luigi Longo), commissario politico (come Vincenzo Moscatelli, Pietro Secchia), capo di stato maggiore
+- **comandanti politici e militari** a ogni livello, ad esempio comandante (es. Luigi Longo), commissario politico (come Vincenzo Moscatelli, Pietro Secchia), capo di stato maggiore
 - **catena di comando chiara**,  
 - un forte senso di disciplina collettiva.  
 
@@ -21,11 +21,11 @@ Nella **zona del Biellese**, dove è ambientata la prima missione di *Viva l’I
 
 Le **Brigate Garibaldi** sono state **la** formazione partigiana più numerosa e organizzata durante la Resistenza italiana. In altre parole, la maggioranza **relativa** dei partigiani apparteneva a loro. In *Viva l’Italia* il loro richiamo è usato per dare contesto politico, simbolico e organizzativo alle attività del giocatore.
 
-Contariamente all'idea che ci si può fare fino ad ora, le reclute non venivano discriminate in base alla loro posizione politica. Questa caratteristica in casi rarissimi ha portato ad infiltrazioni da parte del nemico.
+Contrariamente all'idea che ci si può fare fino ad ora, le reclute non venivano discriminate in base alla loro posizione politica. Questa caratteristica in casi rarissimi ha portato ad infiltrazioni da parte del nemico.
 
 ## Come il gioco *Viva l’Italia* usa queste informazioni
 
-Per garantire un’ambientazione credibile il gioco fa tesoro di questi elementi storici: la rappresentazione delle Brigate Garibaldi diventano la rete organizzativa a cui il giocatore appartiene. Tuttavia, per rendere il gameplay chiaro e fruibile il gioco adatta alcune componenti:
+Per garantire un’ambientazione credibile il gioco fa tesoro di questi elementi storici: la rappresentazione delle Brigate Garibaldi diventa la rete organizzativa a cui il giocatore appartiene. Tuttavia, per rendere il gameplay chiaro e fruibile il gioco adatta alcune componenti:
 
 - il **Rifugio** del gioco sintetizza in un hub operativo la realtà di basi mobili e punti di appoggio multipli usati dai partigiani. Ad esempio, un rifugio della 6ª Brigata garibaldina, di Moscatelli, prima si trovava a Cellio, poi a Rimella, poi altrove.  
 - il protagonista nel gioco aggrega caratteristiche di vari ruoli storici (comandanti, commissari) per dare al giocatore riferimenti narrativi e meccaniche di gestione più immediate  
@@ -45,7 +45,7 @@ Per garantire un’ambientazione credibile il gioco fa tesoro di questi elementi
 - **il personaggio principale:** figura simbolica che unisce caratteristiche di vari comandanti reali per creare un punto di riferimento narrativo unico  
 - **il sistema di missioni:** le azioni nel gioco sono ispirate a eventi reali, ma riadattate per costruire un ritmo coerente con l’esperienza stealth e gestionale 
 - **interazioni e dialoghi:** pur basati su documenti storici, molti dialoghi sono scritti per rendere le relazioni più comprensibili al pubblico moderno
-- **armi della prima guerra mondiale:** fra i partigiani si trovavano dei partecipanti della prima guerra mondiale. Pur se non si trovano facilmente fonti a riguardo, non è difficile credere che alcuni di questi hanno messo al servizio della causa le armi ottenute in quel periodo, secondo quanto permesso dal Regio Decreto del 3 agosto 1919. Qualche arma della prima guerra mondiale è stata inserita per questioni di gameplay
+- **armi della prima guerra mondiale:** fra i partigiani si trovavano dei partecipanti della prima guerra mondiale. Pur se non si trovano facilmente fonti a riguardo, non è difficile credere che alcuni di questi abbiano messo al servizio della causa le armi ottenute in quel periodo, secondo quanto permesso dal Regio Decreto del 3 agosto 1919. Qualche arma della prima guerra mondiale è stata inserita per questioni di gameplay
 
 ## Finzione al servizio della memoria
 Distinguendosi da un documentario, come già scritto, il videogioco usa la narrazione per avvicinare le persone alla storia. *Viva l’Italia* **utilizza la finzione proprio per amplificare l’empatia**. Le missioni, pur ispirate alle Brigate Garibaldi, non intendono raccontare "tutta la Resistenza", piuttosto **evocarne l'atmosfera umana e morale**: la paura, la speranza, l’unità e i dilemmi di chi rischiava la vita ogni giorno per una nuova Italia.
