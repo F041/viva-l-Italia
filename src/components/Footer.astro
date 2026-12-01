@@ -1,3 +1,11 @@
+---
+interface Props {
+  /** Indirizzo della pagina in italiano e in inglese (solo per le pagine tradotte) */
+  urlIt?: string;
+  urlEn?: string;
+}
+const { urlIt, urlEn } = Astro.props;
+---
 <!-- Footer comune a tutte le pagine -->
     <footer class="piede-di-pagina" role="contentinfo">
       <div class="contenitore-footer">
@@ -6,6 +14,7 @@
             &copy; 2026 Viva l'Italia. Tutti i diritti riservati.
           </p>
             <p><a href="/privacy.html"><span data-i18n-key="footer_privacy_policy">INFORMATIVA SULLA PRIVACY</span></a></p>
+            <p><button type="button" class="link-preferenze-cookie" data-apri-cookie><span data-i18n-key="cookie_preferenze">PREFERENZE COOKIE</span></button></p>
           <p data-i18n-key="footer_disclaimer"></p>
         </div>
 
@@ -32,9 +41,10 @@
         </div>
 
         <div class="selettore-lingua">
-          <a href="#" data-lang="it">IT</a>
+          <!-- Sulle pagine tradotte sono link veri alla versione nell'altra lingua -->
+          <a href={urlIt ?? '#'} data-lang="it" hreflang="it">IT</a>
           <span>|</span>
-          <a href="#" data-lang="en">EN</a>
+          <a href={urlEn ?? '#'} data-lang="en" hreflang="en">EN</a>
         </div>
 
 <div class="social-e-piattaforme">

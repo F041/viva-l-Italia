@@ -51,6 +51,11 @@
     "footer_copyright": "© {year} Viva l'Italia. Tutti i diritti riservati.",
     "footer_disclaimer": "Questo è un progetto multidisciplinare, con limitazioni storiche e non solo."
     ,
+    "cookie_titolo": "Cookie di statistica",
+    "cookie_testo": "Usiamo Google Analytics per capire quante persone visitano il sito e quali pagine leggono. Questi cookie si attivano solo se accetti; puoi cambiare idea in qualsiasi momento da \"Preferenze cookie\" in fondo alla pagina. <a href=\"/privacy.html\">Informativa sulla privacy</a>.",
+    "cookie_accetta": "Accetta",
+    "cookie_rifiuta": "Rifiuta",
+    "cookie_preferenze": "PREFERENZE COOKIE",
     "news_back_home": "← Torna alla Homepage",
     "news_read_more": "Leggi tutto",
     "news_back_list": "← Tutte le notizie",

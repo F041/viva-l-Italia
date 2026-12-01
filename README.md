@@ -67,7 +67,10 @@ Se un campo obbligatorio manca o la data è scritta male, `npm run dev` / `npm r
 
 - **Pagine**: `src/pages/` (header e footer comuni in `src/components/`, `<head>` e anteprime social in `src/layouts/Base.astro`).
 - **File statici** (CSS, JS, immagini, traduzioni, dati del crowdfunding): `public/`, serviti così come sono.
-- **Traduzioni IT/EN**: `public/static/lang/it.json` ed `en.json`, collegate agli elementi con `data-i18n-key`.
+- **Traduzioni IT/EN**: `public/static/lang/it.json` ed `en.json`, collegate agli elementi con `data-i18n-key`. Aggiorna sempre entrambi i file.
+- **Pagine in inglese** (`/en/`, `/en/il-gioco.html`, …): non si scrivono a mano. Dopo la build `integrations/pagine-inglesi.mjs` copia le pagine italiane e ci mette i testi di `en.json`, così Google le indicizza già tradotte. L'elenco delle pagine tradotte (con titolo e descrizione inglesi) è in `src/i18n/pagine.mjs`: per tradurre una nuova pagina aggiungila lì. Gli articoli e la privacy restano solo in italiano. Le pagine `/en/` esistono solo nella versione compilata (`npm run build && npm run preview`), non con `npm run dev`.
+- **Lingua dei visitatori**: chi ha il browser in una lingua diversa dall'italiano viene portato sulla versione inglese; la scelta fatta con i link IT/EN nel footer viene ricordata. I motori di ricerca non vengono reindirizzati.
+- **Cookie e Google Analytics**: Analytics parte solo se il visitatore clicca "Accetta" nel banner (`src/components/CookieBanner.astro`, `public/static/js/cookie.js`). La scelta è salvata nel browser (`consensoCookie`) e si cambia dal link "Preferenze cookie" nel footer. I testi del banner sono le chiavi `cookie_*` nei file di traduzione.
 - **Galleria Media**: `src/data/media.json` + immagini in `public/media/` + didascalie in `public/static/lang/*.json`.
 - **Donatori** (pagina "svizzeri"): `public/static/data/donors.json`.
 - **Contributori**: `public/contributors.txt` è aggiornato ogni notte da `.github/workflows/update_stats.yml`, che poi fa ripartire il deploy.

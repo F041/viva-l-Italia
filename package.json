@@ -13,5 +13,8 @@
     "@astrojs/rss": "^4.0.19",
     "astro": "^7.4.13",
     "marked": "^18.3.0"
+  },
+  "devDependencies": {
+    "node-html-parser": "^9.0.7"
   }
 }

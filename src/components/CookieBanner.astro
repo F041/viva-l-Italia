@@ -1,0 +1,14 @@
+<!-- Banner cookie: nascosto di default, lo mostra static/js/cookie.js se il visitatore non ha ancora scelto.
+     Google Analytics viene caricato solo con "Accetta". Testi in public/static/lang/{it,en}.json (cookie_*). -->
+<div class="banner-cookie" id="banner-cookie" role="dialog" aria-live="polite" aria-labelledby="banner-cookie-titolo" hidden>
+  <div class="banner-cookie-contenuto">
+    <p class="banner-cookie-titolo" id="banner-cookie-titolo" data-i18n-key="cookie_titolo">Cookie di statistica</p>
+    <p class="banner-cookie-testo" data-i18n-key="cookie_testo">
+      Usiamo Google Analytics per capire quante persone visitano il sito e quali pagine leggono. Questi cookie si attivano solo se accetti; puoi cambiare idea in qualsiasi momento da "Preferenze cookie" in fondo alla pagina. <a href="/privacy.html">Informativa sulla privacy</a>.
+    </p>
+  </div>
+  <div class="banner-cookie-pulsanti">
+    <button type="button" class="banner-cookie-pulsante" data-cookie-scelta="rifiutato" data-i18n-key="cookie_rifiuta">Rifiuta</button>
+    <button type="button" class="banner-cookie-pulsante" data-cookie-scelta="accettato" data-i18n-key="cookie_accetta">Accetta</button>
+  </div>
+</div>

@@ -1,6 +1,8 @@
 ---
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import CookieBanner from '../components/CookieBanner.astro';
+import { paginaTradotta, MAPPA_IT_EN } from '../i18n/pagine.mjs';
 
 // Anteprima social predefinita: JPG 1200x630, il formato che leggono tutti
 // (Facebook, LinkedIn, WhatsApp, Telegram, Discord, X)
@@ -37,6 +39,12 @@ const {
 const percorso = Astro.url.pathname.replace(/\/index(\.html)?$/, '/');
 const canonical = new URL(percorso, Astro.site).href;
 const immagineAssoluta = new URL(image, Astro.site).href;
+
+// Versione inglese della pagina (se esiste): serve per hreflang e per il selettore IT | EN.
+// Le pagine in /en/ vengono generate dopo la build partendo da questa (integrations/pagine-inglesi.mjs).
+const tradotta = noindex ? undefined : paginaTradotta(percorso);
+const urlIt = tradotta ? new URL(tradotta.it, Astro.site).href : undefined;
+const urlEn = tradotta ? new URL(tradotta.en, Astro.site).href : undefined;
 ---
 <!doctype html>
 <html lang="it">
@@ -48,6 +56,35 @@ const immagineAssoluta = new URL(image, Astro.site).href;
     <meta name="description" content={description} />
     {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
     <link rel="alternate" type="application/rss+xml" title="Notizie - Viva l'Italia" href="/rss.xml" />
+    {tradotta && (
+      <>
+        <link rel="alternate" hreflang="it" href={urlIt} />
+        <link rel="alternate" hreflang="en" href={urlEn} />
+        <link rel="alternate" hreflang="x-default" href={urlIt} />
+      </>
+    )}
+
+    <!-- Lingua: se il visitatore preferisce l'altra lingua e la pagina esiste tradotta, ci va subito
+         (prima che la pagina venga mostrata). I crawler restano sulla pagina richiesta. -->
+    <script is:inline define:vars={{ mappaItEn: MAPPA_IT_EN }}>
+      window.PAGINE_EN = mappaItEn;
+      (function () {
+        var pagina = document.documentElement.lang === 'en' ? 'en' : 'it';
+        var salvata = null;
+        try { salvata = localStorage.getItem('userLanguage'); } catch (e) {}
+        var browser = ((navigator.languages && navigator.languages[0]) || navigator.language || 'it').slice(0, 2).toLowerCase();
+        var bot = /bot|crawl|spider|slurp|lighthouse|headless|facebookexternalhit|embedly|preview|whatsapp|telegram|discord|linkedin|pinterest/i.test(navigator.userAgent);
+        var desiderata = salvata === 'it' || salvata === 'en' ? salvata : bot ? pagina : browser === 'it' ? 'it' : 'en';
+        window.linguaDesiderata = desiderata;
+        if (desiderata !== pagina) {
+          var alternativa = document.querySelector('link[rel="alternate"][hreflang="' + desiderata + '"]');
+          if (alternativa) {
+            var url = new URL(alternativa.href);
+            window.location.replace(url.pathname + window.location.search + window.location.hash);
+          }
+        }
+      })();
+    </script>
 
     <!-- Anteprima per social e chat (Facebook, WhatsApp, Telegram, Discord, X...) -->
     <meta property="og:site_name" content="Viva l'Italia" />
@@ -77,13 +114,24 @@ const immagineAssoluta = new URL(image, Astro.site).href;
     <link rel="stylesheet" href="/static/css/main.css" />
 
     <meta name="google-site-verification" content="TVrxyNXLxV0Fs4JAjhcfPV562DKiG6gL_2mJ1GztHNY" />
-    <!-- Google tag (gtag.js) -->
-    <script is:inline async src="https://www.googletagmanager.com/gtag/js?id=G-N4ZM84QNL5"></script>
+    <!-- Google Analytics: viene caricato SOLO dopo il consenso nel banner cookie
+         (static/js/cookie.js). Qui si prepara la funzione e, se il consenso c'è già, si carica. -->
     <script is:inline>
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-      gtag('config', 'G-N4ZM84QNL5');
+      window.caricaAnalytics = function () {
+        if (window.analyticsCaricato) return;
+        window.analyticsCaricato = true;
+        var s = document.createElement('script');
+        s.async = true;
+        s.src = 'https://www.googletagmanager.com/gtag/js?id=G-N4ZM84QNL5';
+        document.head.appendChild(s);
+        gtag('js', new Date());
+        gtag('config', 'G-N4ZM84QNL5');
+      };
+      try {
+        if (localStorage.getItem('consensoCookie') === 'accettato') window.caricaAnalytics();
+      } catch (e) {}
     </script>
     <slot name="head" />
   </head>
@@ -93,11 +141,13 @@ const immagineAssoluta = new URL(image, Astro.site).href;
 
     <slot />
 
-    <Footer />
+    <Footer urlIt={tradotta?.it} urlEn={tradotta?.en} />
     <slot name="dopo-footer" />
+    <CookieBanner />
 
     <!-- Script globale (menu, traduzioni, animazioni...) -->
     <script is:inline src="/static/js/script.js"></script>
+    <script is:inline src="/static/js/cookie.js"></script>
     <!-- Script specifici della pagina -->
     <slot name="scripts" />
   </body>

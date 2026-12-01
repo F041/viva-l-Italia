@@ -1,0 +1,112 @@
+/* ==========================================================================
+   BANNER COOKIE (src/components/CookieBanner.astro + static/js/cookie.js)
+   ========================================================================== */
+.banner-cookie {
+    position: fixed;
+    left: 16px;
+    right: 16px;
+    bottom: 16px;
+    z-index: 9000; /* sopra al sito, sotto la transizione di pagina e la console segreta */
+    max-width: 960px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    padding: 20px 24px;
+    background: rgba(17, 17, 17, 0.97);
+    border: 1px solid rgba(200, 164, 92, 0.45);
+    border-top: 3px solid var(--accent);
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.7);
+}
+
+.banner-cookie[hidden] {
+    display: none;
+}
+
+.banner-cookie-contenuto {
+    flex: 1;
+}
+
+.banner-cookie-titolo {
+    font-family: 'Cinzel', serif;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+}
+
+.banner-cookie-testo {
+    font-family: sans-serif;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    color: #cccccc;
+}
+
+.banner-cookie-testo a {
+    color: var(--accent);
+}
+
+.banner-cookie-pulsanti {
+    display: flex;
+    gap: 12px;
+    flex-shrink: 0;
+}
+
+/* I due pulsanti hanno lo stesso aspetto: nessuna scelta è "spinta" più dell'altra */
+.banner-cookie-pulsante {
+    min-width: 120px;
+    padding: 12px 20px;
+    font-family: 'Cinzel', serif;
+    font-weight: 700;
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--accent);
+    background: transparent;
+    border: 2px solid var(--accent);
+    border-radius: 3px;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.banner-cookie-pulsante:hover,
+.banner-cookie-pulsante:focus-visible {
+    background: var(--accent);
+    color: #111111;
+}
+
+/* Link "Preferenze cookie" nel footer: è un <button> ma appare come gli altri link */
+.link-preferenze-cookie {
+    font: inherit;
+    color: var(--accent);
+    background: none;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+}
+
+.link-preferenze-cookie:hover {
+    text-decoration: underline;
+}
+
+@media (max-width: 700px) {
+    .banner-cookie {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 16px;
+        left: 8px;
+        right: 8px;
+        bottom: 8px;
+        padding: 16px;
+    }
+
+    .banner-cookie-pulsanti {
+        width: 100%;
+    }
+
+    .banner-cookie-pulsante {
+        flex: 1;
+        min-width: 0;
+    }
+}

@@ -10,3 +10,5 @@ Sito Astro statico (migrato da HTML a mano a novembre 2026). Leggi il README per
 - Nel frontmatter delle notizie il `title` va tra virgolette (spesso contiene `:`), `date` in formato `AAAA-MM-GG`.
 - Prima di dichiarare finita una modifica: `npm run build` deve passare. Il deploy parte da solo a ogni push su `main`.
 - Testi: le traduzioni stanno in `public/static/lang/{it,en}.json`. Aggiorna sempre entrambe le lingue.
+- Le pagine `/en/` sono generate dopo la build da `integrations/pagine-inglesi.mjs` (hook `astro:build:done`, riscrive l'HTML con `en.json`); l'elenco è in `src/i18n/pagine.mjs`. Non esistono con `npm run dev`: verificale con `npm run build && npm run preview`. Se aggiungi segnaposto `{...}` nei testi, implementali sia in `script.js` (`costruisciSegnaposto`) sia nell'integrazione.
+- Google Analytics si carica solo dopo il consenso (`window.caricaAnalytics` in `Base.astro`, banner in `CookieBanner.astro` + `public/static/js/cookie.js`, chiave localStorage `consensoCookie`). Non reinserire il tag gtag direttamente nel `<head>`.

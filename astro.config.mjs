@@ -1,5 +1,6 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
+import pagineInglesi from './integrations/pagine-inglesi.mjs';
 
 export default defineConfig({
   // Dominio pubblico: serve per gli URL assoluti (canonical, og:url, sitemap, RSS)
@@ -14,4 +15,8 @@ export default defineConfig({
   build: {
     format: 'file',
   },
+
+  // Dopo la build genera le pagine inglesi in /en/ (vedi src/i18n/pagine.mjs).
+  // Nota: esistono solo nella build, non con "npm run dev" (usa "npm run build && npm run preview").
+  integrations: [pagineInglesi()],
 });

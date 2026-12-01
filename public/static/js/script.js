@@ -8,7 +8,7 @@
   `;
   document.body.appendChild(overlay);
 
-  document.querySelectorAll('a[href$=".html"], a[href="/"]').forEach(link => {
+  document.querySelectorAll('a[href$=".html"]:not([data-lang]), a[href="/"], a[href="/en/"]').forEach(link => {
     link.addEventListener('click', async (e) => {
       e.preventDefault();
       overlay.style.pointerEvents = 'all';
@@ -422,32 +422,64 @@
                 aggiornaLinkFormSupporto();
             }
 
-            localStorage.setItem('userLanguage', lang);
-            console.log(`Lingua impostata a: ${lang}`);
+            aggiornaLinkInterni(lang);
 
             document.dispatchEvent(new Event('languageChanged'));
         } catch (error) {
             console.error(`Errore nell'impostare la lingua ${lang}:`, error);
         }
     };
-    
-    const initializeI18n = () => {
-        const savedLang = localStorage.getItem('userLanguage');
-        const browserLang = (navigator.language || navigator.userLanguage).split('-')[0];
-        let langToLoad = savedLang || browserLang;
-        
-        if (!supportedLangs.includes(langToLoad)) {
-            langToLoad = defaultLang;
-        }
 
-        setLanguage(langToLoad);
+    // Lingua in cui è scritta la pagina: le pagine in /en/ sono già in inglese (generate in fase di build)
+    const linguaPagina = document.documentElement.lang === 'en' ? 'en' : 'it';
+
+    // Indirizzo della stessa pagina nell'altra lingua, se esiste (<link rel="alternate" hreflang="..."> nel <head>)
+    const indirizzoInLingua = (lang) => {
+        const alternativa = document.querySelector(`link[rel="alternate"][hreflang="${lang}"]`);
+        if (!alternativa) return null;
+        const url = new URL(alternativa.href);
+        return url.pathname + window.location.hash;
+    };
+
+    // Su una pagina solo italiana (es. un articolo) letta in inglese, i link del menu
+    // puntano alle versioni inglesi delle pagine, così si resta in inglese navigando.
+    const aggiornaLinkInterni = (lang) => {
+        if (linguaPagina !== 'it') return;
+        const mappaEn = window.PAGINE_EN || {};
+        document.querySelectorAll('a[href]:not([data-lang])').forEach(link => {
+            if (!link.dataset.hrefIt) {
+                const href = link.getAttribute('href');
+                const [percorso] = href.split('#');
+                if (!Object.prototype.hasOwnProperty.call(mappaEn, percorso)) return;
+                link.dataset.hrefIt = href;
+            }
+            const [percorso, ancora] = link.dataset.hrefIt.split('#');
+            const destinazione = lang === 'en' ? mappaEn[percorso] + (ancora !== undefined ? `#${ancora}` : '') : link.dataset.hrefIt;
+            link.setAttribute('href', destinazione);
+        });
+    };
+
+    const initializeI18n = () => {
+        // La lingua desiderata è decisa nel <head> (src/layouts/Base.astro), che porta già
+        // sulla versione tradotta quando esiste. Qui resta da applicare i testi.
+        let lingua = window.linguaDesiderata || linguaPagina;
+        if (!supportedLangs.includes(lingua)) lingua = defaultLang;
+        setLanguage(lingua);
     };
 
     document.querySelectorAll('[data-lang]').forEach(link => {
         link.addEventListener('click', (event) => {
             event.preventDefault();
-            const newLang = link.getAttribute('data-lang');
-            setLanguage(newLang);
+            const nuovaLingua = link.getAttribute('data-lang');
+            // Scelta esplicita del visitatore: viene ricordata per le prossime visite
+            try { localStorage.setItem('userLanguage', nuovaLingua); } catch (e) { /* storage non disponibile */ }
+
+            const indirizzo = nuovaLingua !== linguaPagina ? indirizzoInLingua(nuovaLingua) : null;
+            if (indirizzo) {
+                window.location.href = indirizzo;
+            } else {
+                setLanguage(nuovaLingua);
+            }
         });
     });
 
