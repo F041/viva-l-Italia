@@ -5,7 +5,7 @@
 // Per tradurre una nuova pagina: aggiungila qui (titolo e descrizione inglesi per Google
 // e per le anteprime social) e assicurati che i suoi testi abbiano un data-i18n-key.
 //
-// Le notizie e la privacy restano solo in italiano.
+// Le notizie restano solo in italiano.
 
 /** @typedef {{ it: string, en: string, file: string, titolo: string, descrizione: string }} PaginaTradotta */
 
@@ -58,6 +58,14 @@ export const PAGINE_TRADOTTE = [
     titolo: "The \"Swiss\" - Viva l'Italia",
     descrizione:
       "A special thanks to the backers who, like the \"Swiss\" of the Resistance, make the development of VIVA L'ITALIA possible.",
+  },
+  {
+    it: '/privacy.html',
+    en: '/en/privacy.html',
+    file: 'privacy.html',
+    titolo: "Privacy Policy - Viva l'Italia",
+    descrizione:
+      "Privacy policy of the official VIVA L'ITALIA website: what data is collected and how it is processed.",
   },
 ];
 
