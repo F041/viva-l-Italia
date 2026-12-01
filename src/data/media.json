@@ -40,6 +40,14 @@
         {
             "url": "media/ssponte3.webp",
             "caption_key": "media_img_bridge3_caption"
+        },
+        {
+            "url": "media/breda-mod30-prima-persona.webp",
+            "caption_key": "media_img_breda30_prima_persona_caption"
+        },
+        {
+            "url": "media/breda-mod30-prono-bipode.webp",
+            "caption_key": "media_img_breda30_prono_bipode_caption"
         }
     ]
 }
