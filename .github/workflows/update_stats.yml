@@ -1,9 +1,10 @@
 name: Aggiorna Conteggio Contributori
 
 on:
-  # Esegue l'azione ogni giorno a mezzanotte UTC (corrisponde alle 01:00 o 02:00 in Italia)
+  # Ogni giorno alle 03:17 UTC (04:17 o 05:17 in Italia). Non a inizio ora: è il momento più
+  # carico per GitHub, che può ritardare o saltare l'avvio.
   schedule:
-    - cron: '0 0 * * *'
+    - cron: '17 3 * * *'
   # Permette di eseguire l'azione manualmente dalla tab "Actions" di GitHub
   workflow_dispatch:
 
@@ -45,3 +46,15 @@ jobs:
         with:
           commit_message: 'CI: Aggiorna automaticamente il conteggio dei contributori'
           file_pattern: 'public/contributors.txt'
+
+      # 6. GitHub disattiva gli avvii programmati dopo 60 giorni senza commit (successo il 27/11/2026):
+      #    se l'ultimo commit ha almeno 45 giorni, ne fa uno vuoto
+      - name: Evita la disattivazione per inattività
+        run: |
+          giorni=$(( ($(date +%s) - $(git log -1 --format=%ct)) / 86400 ))
+          echo "Giorni dall'ultimo commit: $giorni"
+          if [ "$giorni" -ge 45 ]; then
+            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+              commit --allow-empty -m 'CI: mantiene attivo il conteggio dei contributori'
+            git push
+          fi
