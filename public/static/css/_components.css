@@ -322,26 +322,11 @@
 }
 
 /* ==========================================================================
-   SEZIONE RATING NEL FOOTER (SOLUZIONE DEFINITIVA)
+   AVVISO ETÀ NEL FOOTER
    ========================================================================== */
-.contenitore-rating {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-}
-
-.contenitore-rating img {
-    display: inline-block; /* La chiave della soluzione, grazie alla tua analisi */
-    height: 32px;
-    width: auto;
-    opacity: 0.6;
-    transition: opacity 0.3s ease;
-    /* Rimuoviamo qualsiasi altra regola che potrebbe creare conflitti */
-    filter: none;
-}
-
-.contenitore-rating img:hover {
-    opacity: 1;
+.avviso-eta {
+    font-size: 0.8rem;
+    color: #999999;
 }
 
 /* ==========================================================================

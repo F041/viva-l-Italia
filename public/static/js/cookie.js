@@ -45,6 +45,12 @@
         pulsante.addEventListener('click', () => salvaScelta(pulsante.getAttribute('data-cookie-scelta')));
     });
 
+    // X: alla prima visita vale come rifiuto; se una scelta c'è già (banner riaperto) la lascia com'è
+    banner.querySelector('[data-cookie-chiudi]')?.addEventListener('click', () => {
+        if (leggiScelta()) nascondi();
+        else salvaScelta('rifiutato');
+    });
+
     document.querySelectorAll('[data-apri-cookie]').forEach(link => {
         link.addEventListener('click', (e) => {
             e.preventDefault();

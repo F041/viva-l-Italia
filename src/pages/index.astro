@@ -24,7 +24,7 @@ import Base from '../layouts/Base.astro';
         <div class="sfondo-eroe">
           <video autoplay muted loop playsinline class="video-eroe">
             <source
-              src="https://assets.mixkit.co/videos/4132/4132-720.mp4"
+              src="/static/video/eroe.mp4"
               type="video/mp4"
             />
           </video>
@@ -414,7 +414,7 @@ import Base from '../layouts/Base.astro';
             <div class="link-social-membro">
                 <a href="https://staticalmo.com/storia/" target="_blank" rel="noopener noreferrer" aria-label="Sito Staticalmo">
                   <img 
-                    src="https://www.google.com/s2/favicons?domain=staticalmo.com&sz=24" 
+                    src="/static/img/icons/staticalmo.png" 
                     alt="Icona di Staticalmo" 
                     width="24" 
                     height="24">
@@ -535,7 +535,7 @@ import Base from '../layouts/Base.astro';
     <script is:inline type="importmap">
       {
         "imports": {
-          "three": "https://unpkg.com/three@0.160.0/build/three.module.js"
+          "three": "/static/vendor/three-0.160.0/three.module.min.js"
         }
       }
     </script>

@@ -104,11 +104,8 @@ const urlEn = tradotta ? new URL(tradotta.en, Astro.site).href : undefined;
     {publishedTime && <meta property="article:published_time" content={publishedTime.toISOString()} />}
     <meta name="twitter:card" content="summary_large_image" />
 
-    <!-- Font -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="preload" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'" />
-    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&display=swap" /></noscript>
+    <!-- Font: ospitato sul sito (@font-face in static/css/_base.css), niente richieste a Google -->
+    <link rel="preload" href="/static/fonts/cinzel-700-latin.woff2" as="font" type="font/woff2" crossorigin />
 
     <!-- CSS -->
     <link rel="stylesheet" href="/static/css/main.css" />

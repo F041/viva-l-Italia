@@ -200,7 +200,7 @@
         /* Livello superiore: un colore semi-trasparente */
         linear-gradient(rgba(250, 250, 250, 0.600), rgba(31, 31, 31, 0.6)),
         /* Livello inferiore: l'immagine della bandiera */
-        url('https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhJVOssK-39zHFq8Qm2s8Q7x_1ewA4m5qEF0qh0cq8j98crr0S6Atz2RYon58sdOzbk4NPtdlnc8qzhMySvrPaEFkNVKlmyqC5V-Qdt6BbNNgQbrS-YEpTj1oQ64OEaOhXY3tbz0F55bRA/s1600/Italia.png');
+        url('/static/img/bandiera-italia.png');
     
     background-size: cover, 100% auto; /* 'cover' per l'overlay, '100%' per la bandiera */
     background-position: center;

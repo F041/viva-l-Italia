@@ -18,27 +18,7 @@ const { urlIt, urlEn } = Astro.props;
           <p data-i18n-key="footer_disclaimer"></p>
         </div>
 
-        <div class="contenitore-rating">
-          <img
-            class="rating-logo"
-            src="https://upload.wikimedia.org/wikipedia/commons/d/d1/PEGI_18_%282003-2009%29.png"
-            alt="Pegi 18"
-            title="Pegi 18"
-          />
-          <img
-            id="pegi-violence-debug"
-            src="/static/img/icons/PEGI_violence.webp"
-            alt="Icona violenza"
-            title="Violenza"
-            style="
-              height: 32px;
-              width: auto;
-              display: inline-block;
-              background: #fff;
-              border: 3px solid rgb(0, 0, 0);
-            "
-          />
-        </div>
+        <p class="avviso-eta" data-i18n-key="footer_eta">CONSIGLIATO A UN PUBBLICO ADULTO</p>
 
         <div class="selettore-lingua">
           <!-- Sulle pagine tradotte sono link veri alla versione nell'altra lingua -->
@@ -110,7 +90,7 @@ const { urlIt, urlEn } = Astro.props;
             rel="noopener noreferrer"
           >
             <img
-              src="https://upload.wikimedia.org/wikipedia/commons/8/83/Steam_icon_logo.svg"
+              src="/static/img/icons/steam.svg"
               alt="Logo di Steam"
             />
           </a>

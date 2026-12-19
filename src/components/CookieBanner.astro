@@ -1,6 +1,10 @@
 <!-- Banner cookie: nascosto di default, lo mostra static/js/cookie.js se il visitatore non ha ancora scelto.
      Google Analytics viene caricato solo con "Accetta". Testi in public/static/lang/{it,en}.json (cookie_*). -->
 <div class="banner-cookie" id="banner-cookie" role="dialog" aria-live="polite" aria-labelledby="banner-cookie-titolo" hidden>
+  <!-- X: chiude senza accettare (linee guida del Garante, 10 giugno 2021) -->
+  <button type="button" class="banner-cookie-chiudi" data-cookie-chiudi>
+    <span aria-hidden="true">&times;</span><span class="solo-lettori" data-i18n-key="cookie_chiudi">Chiudi senza accettare</span>
+  </button>
   <div class="banner-cookie-contenuto">
     <p class="banner-cookie-titolo" id="banner-cookie-titolo" data-i18n-key="cookie_titolo">Cookie di statistica</p>
     <p class="banner-cookie-testo" data-i18n-key="cookie_testo">

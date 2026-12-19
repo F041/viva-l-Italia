@@ -12,7 +12,7 @@
     display: flex;
     align-items: center;
     gap: 24px;
-    padding: 20px 24px;
+    padding: 20px 52px 20px 24px; /* a destra c'è la X */
     background: rgba(17, 17, 17, 0.97);
     border: 1px solid rgba(200, 164, 92, 0.45);
     border-top: 3px solid var(--accent);
@@ -51,6 +51,36 @@
     display: flex;
     gap: 12px;
     flex-shrink: 0;
+}
+
+/* X per chiudere senza accettare */
+.banner-cookie-chiudi {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    width: 40px;
+    height: 40px;
+    font-size: 1.6rem;
+    line-height: 1;
+    color: var(--accent);
+    background: none;
+    border: none;
+    cursor: pointer;
+}
+
+.banner-cookie-chiudi:hover,
+.banner-cookie-chiudi:focus-visible {
+    color: #ffffff;
+}
+
+/* Testo letto solo dagli screen reader */
+.solo-lettori {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
 }
 
 /* I due pulsanti hanno lo stesso aspetto: nessuna scelta è "spinta" più dell'altra */
@@ -99,6 +129,7 @@
         right: 8px;
         bottom: 8px;
         padding: 16px;
+        padding-top: 24px;
     }
 
     .banner-cookie-pulsanti {
