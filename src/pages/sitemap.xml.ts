@@ -4,7 +4,7 @@ import { PAGINE_TRADOTTE } from '../i18n/pagine.mjs';
 
 // Sitemap per Google: stesso indirizzo di prima (https://viva-litalia.com/sitemap.xml),
 // quindi su Search Console non serve cambiare nulla. Gli articoli vengono aggiunti da soli.
-const PAGINE = ['/', '/notizie.html', '/il-gioco.html', '/storia.html', '/media.html', '/svizzeri.html', '/privacy.html'];
+const PAGINE = ['/', '/notizie.html', '/il-gioco.html', '/storia.html', '/media.html', '/svizzeri.html', '/privacy.html', '/condizioni.html'];
 
 const giorno = (data: Date) => data.toISOString().slice(0, 10);
 

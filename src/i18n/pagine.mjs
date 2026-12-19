@@ -67,6 +67,14 @@ export const PAGINE_TRADOTTE = [
     descrizione:
       "Privacy policy of the official VIVA L'ITALIA website: what data is collected and how it is processed.",
   },
+  {
+    it: '/condizioni.html',
+    en: '/en/condizioni.html',
+    file: 'condizioni.html',
+    titolo: "Contribution terms - Viva l'Italia",
+    descrizione:
+      "What you get if you contribute to VIVA L'ITALIA, how the money is used, the risks and when a refund is due.",
+  },
 ];
 
 /** Percorso italiano -> percorso inglese, es. { '/storia.html': '/en/storia.html' } */
