@@ -1,0 +1,24 @@
+---
+import Base from '../layouts/Base.astro';
+import Minigioco from '../components/Minigioco.astro';
+---
+<!-- Minigioco a tutta finestra. Dalla home ci si arriva con il pulsante GIOCA. -->
+<Base title="Minigioco - Viva l'Italia" description="Gioca dal browser il minigioco di VIVA L'ITALIA: infiltrati di notte, usa le ombre ed elimina le guardie senza farti scoprire. Da computer, gratis.">
+    <main class="pagina-minigioco">
+        <Minigioco />
+        <p class="disclaimer-minigioco" data-i18n-key="minigame_disclaimer"></p>
+        <p class="disclaimer-minigioco" data-i18n-key="minigame_credits"></p>
+    </main>
+
+    <Fragment slot="scripts">
+        <script is:inline type="importmap">
+            {
+                "imports": {
+                    "three": "/static/vendor/three-0.160.0/three.module.min.js",
+                    "three/addons/": "/static/vendor/three-0.160.0/addons/"
+                }
+            }
+        </script>
+        <script is:inline type="module" src="/static/js/minigame.js"></script>
+    </Fragment>
+</Base>

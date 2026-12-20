@@ -1,0 +1,314 @@
+/* ==========================================================================
+   MINIGIOCO (src/components/Minigioco.astro)
+   Stessa tipografia del gioco: Special Elite, bianco con ombra nera, oro per
+   le parole chiave. Le misure usano cqw: seguono la larghezza del riquadro.
+   ========================================================================== */
+
+/* Special Elite ospitato in locale (licenza Apache 2.0 in static/fonts/) */
+@font-face {
+    font-family: 'Special Elite';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('/static/fonts/special-elite-400-latin.woff2') format('woff2');
+}
+
+.minigioco {
+    --mg-testo: clamp(0.8rem, 1.35cqw, 1.8rem);
+    --mg-ombra: 1px 1px 2px #000, 0 0 3px #000;
+    container-type: inline-size;
+    position: relative;
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    min-height: 420px;
+    overflow: hidden;
+    background-color: #000000;
+    color: #ffffff;
+    font-family: 'Special Elite', 'Courier New', monospace;
+}
+
+.minigioco p,
+.minigioco h1,
+.minigioco h2,
+.minigioco ul,
+.minigioco blockquote {
+    margin: 0;
+    padding: 0;
+    font-family: inherit;
+    font-weight: 400;
+}
+
+.minigioco [hidden] {
+    display: none;
+}
+
+/* In partita il riquadro copre tutta la finestra, menu del sito compreso */
+.minigioco:not([data-stato='inizio']) {
+    position: fixed;
+    inset: 0;
+    min-height: 0;
+    z-index: 2000;
+}
+
+html:has(.minigioco:not([data-stato='inizio'])) { overflow: hidden; }
+
+.pagina-minigioco { padding-bottom: 2.5rem; }
+
+#gioco-3d-canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+/* --- Interfaccia in partita --- */
+.mg-hud {
+    position: absolute;
+    inset: 0;
+    display: none;
+    pointer-events: none;
+    font-size: var(--mg-testo);
+    line-height: 1.35;
+    text-shadow: var(--mg-ombra);
+}
+
+.minigioco[data-stato='gioco'] .mg-hud {
+    display: block;
+}
+
+.mg-promemoria,
+.mg-obiettivi,
+.mg-stato,
+.mg-tempo,
+.mg-azione,
+.mg-ostaggio,
+.mg-arma {
+    position: absolute;
+}
+
+.mg-promemoria { top: 2.5cqw; left: 2cqw; }
+.mg-obiettivi { top: 2cqw; right: 2cqw; }
+.mg-stato { bottom: 2cqw; left: 2cqw; }
+.mg-arma { right: 2cqw; bottom: 2cqw; }
+
+.mg-colpi {
+    display: inline-block;
+    min-width: 1.2em;
+    font-size: 1.5em;
+    text-align: right;
+    color: var(--accent);
+}
+
+/* Ferite: il bordo si arrossa a ogni colpo preso */
+.mg-ferite {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    pointer-events: none;
+    background: radial-gradient(ellipse at center, transparent 45%, rgba(120, 0, 0, 0.85) 100%);
+    transition: opacity 0.25s ease;
+}
+
+.minigioco[data-ferite='1'] .mg-ferite { opacity: 0.45; }
+.minigioco[data-ferite='2'] .mg-ferite { opacity: 0.8; }
+.minigioco[data-ferite='3'] .mg-ferite { opacity: 1; }
+
+.mg-tempo {
+    top: 2cqw;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 1.5em;
+}
+
+.mg-azione {
+    top: 58%;
+    left: 50%;
+    transform: translateX(-50%);
+    color: var(--accent);
+}
+
+/* In mira il centro è coperto dalla mano: l'avviso sta di lato */
+.mg-avviso[data-avviso='immobilizza'] { transform: translate(90%, -3.2em); }
+
+.mg-scorta { opacity: 0.8; }
+
+/* Guardia immobilizzata: la sua battuta e le scelte */
+.mg-ostaggio {
+    display: none;
+    bottom: 12cqw;
+    left: 50%;
+    width: min(90%, 44em);
+    transform: translateX(-50%);
+    padding: 0.8em 1em;
+    background: radial-gradient(closest-side, rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.35) 70%, transparent);
+    text-align: center;
+}
+
+.minigioco[data-ostaggio='si'] .mg-ostaggio { display: block; }
+
+.mg-battuta { font-size: 1.25em; }
+
+.mg-scelte {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.4em 1.6em;
+    list-style: none;
+}
+
+.minigioco .mg-scelte { margin-top: 0.8em; }
+
+.mg-scelte kbd {
+    font: inherit;
+    color: var(--accent);
+}
+
+.mg-scelte kbd::before { content: '['; }
+.mg-scelte kbd::after { content: ']'; }
+
+.mg-esiti {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.3em 1.8em;
+}
+
+.mg-esito b {
+    font-weight: 400;
+    color: var(--accent);
+}
+
+.minigioco .mg-obiettivi-titolo {
+    font-size: 1.3em;
+    margin-bottom: 0.2em;
+}
+
+.mg-comandi {
+    display: none;
+    list-style: none;
+}
+
+.mg-comandi li { margin-top: 0.35em; }
+
+.mg-comandi kbd {
+    font: inherit;
+    color: var(--accent);
+}
+
+.minigioco[data-promemoria='si'] .mg-comandi { display: block; }
+.minigioco[data-promemoria='si'] .mg-promemoria-invito { display: none; }
+
+/* Stato del giocatore: si vede solo la riga giusta */
+.mg-stato p { display: none; }
+.minigioco[data-ombra='si'] .mg-ombra-si,
+.minigioco[data-ombra='no'] .mg-ombra-no,
+.minigioco[data-allerta='calma'] .mg-allerta-calma,
+.minigioco[data-allerta='sospetto'] .mg-allerta-sospetto,
+.minigioco[data-allerta='scoperto'] .mg-allerta-scoperto { display: block; }
+
+.mg-ombra-si { color: #8fc7ff; }
+.mg-allerta-calma { color: #35e035; }
+.mg-allerta-sospetto { color: #ffd700; }
+.mg-allerta-scoperto { color: #ff5a4d; }
+
+/* --- Schermate --- */
+.mg-schermo {
+    position: absolute;
+    inset: 0;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(0.8rem, 3.5cqw, 2rem);
+    padding: 4cqw 6cqw;
+    text-align: center;
+    font-size: clamp(0.9rem, 1.5cqw, 1.8rem);
+    line-height: 1.5;
+    background-color: #000000;
+}
+
+.minigioco[data-stato='inizio'] .mg-schermo-inizio,
+.minigioco[data-stato='caricamento'] .mg-schermo-caricamento,
+.minigioco[data-stato='pausa'] .mg-schermo-pausa,
+.minigioco[data-stato='sconfitta'] .mg-schermo-sconfitta,
+.minigioco[data-stato='vittoria'] .mg-schermo-vittoria { display: flex; }
+
+.mg-schermo-pausa { background-color: rgba(0, 0, 0, 0.7); }
+
+.minigioco .mg-titolo {
+    color: var(--accent);
+    font-size: clamp(1.6rem, 4.5cqw, 5rem);
+    line-height: 1.1;
+    letter-spacing: 1px;
+}
+
+.mg-tempo-finale {
+    position: absolute;
+    top: 3cqw;
+}
+
+.mg-citazioni { max-width: 46em; }
+
+.mg-citazione cite {
+    display: block;
+    margin-top: 1.2em;
+    font-style: normal;
+}
+
+.minigioco .mg-errore {
+    margin-top: 1em;
+    color: #ff5a4d;
+}
+
+/* Pulsanti come nel menu del gioco: solo testo, oro al passaggio */
+.mg-pulsante {
+    padding: 0.5em 1em;
+    background: none;
+    border: 0;
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 1.35em;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.mg-pulsante:hover { color: var(--accent); }
+
+.mg-pulsante:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+.mg-solo-computer .mg-pulsante { margin-top: 1.4em; }
+
+/* --- Telefoni e tablet senza mouse: avviso al posto del pulsante --- */
+.mg-solo-telefono { display: none; }
+
+@media (hover: none) and (pointer: coarse) {
+    .mg-solo-computer { display: none; }
+    .mg-solo-telefono { display: block; }
+}
+
+/* --- Invito nella home, con il pulsante GIOCA --- */
+.riquadro-minigioco {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.8rem;
+    margin-top: -2rem; /* il titolo della sezione lascia già molto spazio */
+    text-align: center;
+}
+
+.riquadro-minigioco p {
+    margin: 0;
+    font-family: sans-serif;
+    line-height: 1.6;
+}
+
+.riquadro-minigioco-telefono { display: none; }
+
+@media (hover: none) and (pointer: coarse) {
+    .riquadro-minigioco .pulsante-eroe { display: none; }
+    .riquadro-minigioco-telefono { display: block; }
+}

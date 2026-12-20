@@ -301,26 +301,12 @@ import Base from '../layouts/Base.astro';
             METTITI ALLA PROVA
           </h2>
 
-          <div class="contenitore-canvas-gioco">
-            <!-- Overlay per la schermata iniziale -->
-            <div class="minigioco-overlay" id="minigioco-start-screen">
-              <div class="minigioco-overlay-contenuto">
-                <h3 class="minigioco-titolo">MISSIONE</h3>
-                <p class="minigioco-istruzioni">
-                  Elimina le guardie senza farti scoprire.<br />
-                  Usa le ombre a tuo vantaggio.
-                </p>
-                <button class="pulsante-minigioco" id="minigioco-start-button">
-                  INIZIA
-                </button>
-              </div>
-            </div>
-            <canvas id="gioco-3d-canvas"></canvas>
+          <!-- Il minigioco sta in una pagina sua (src/pages/minigioco.astro) -->
+          <div class="riquadro-minigioco">
+            <p data-i18n-key="minigame_start_text"></p>
+            <a href="/minigioco.html" class="pulsante-eroe primario" data-i18n-key="minigame_play">GIOCA</a>
+            <p class="riquadro-minigioco-telefono" data-i18n-key="minigame_desktop_only"></p>
           </div>
-          <p class="disclaimer-minigioco" data-i18n-key="minigame_disclaimer">
-            La grafica e le meccaniche non rappresentano la qualità finale del
-            gioco.
-          </p>
         </div>
       </section>
 
@@ -536,13 +522,5 @@ import Base from '../layouts/Base.astro';
 
   <Fragment slot="scripts">
     <script is:inline src="/static/js/support.js"></script>
-    <script is:inline type="importmap">
-      {
-        "imports": {
-          "three": "/static/vendor/three-0.160.0/three.module.min.js"
-        }
-      }
-    </script>
-    <script is:inline type="module" src="/static/js/minigame.js"></script>
   </Fragment>
 </Base>

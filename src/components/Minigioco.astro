@@ -1,0 +1,108 @@
+---
+// Minigioco (pagina /minigioco.html). I testi veri stanno in public/static/lang/{it,en}.json (chiavi minigame_*):
+// qui ci sono solo i segnaposto. Lo stato mostrato dipende da data-stato sul contenitore
+// (inizio, caricamento, gioco, pausa, sconfitta, vittoria), impostato da public/static/js/minigame.js.
+// Gli stili sono in public/static/css/_minigioco.css.
+---
+
+<div class="minigioco" id="minigioco" data-stato="inizio" data-allerta="calma" data-ombra="no" data-ferite="0" data-ostaggio="no">
+  <canvas id="gioco-3d-canvas"></canvas>
+
+  <div class="mg-ferite"></div>
+
+  <!-- Interfaccia durante la partita, disposta come nel gioco -->
+  <div class="mg-hud">
+    <div class="mg-promemoria">
+      <p class="mg-promemoria-invito" data-i18n-key="minigame_hud_reminder">Tieni premuto TAB per il promemoria</p>
+      <ul class="mg-comandi">
+        <li><kbd>W A S D</kbd> <span data-i18n-key="minigame_hud_controls_move">Movimento</span></li>
+        <li><kbd>MOUSE</kbd> <span data-i18n-key="minigame_hud_controls_view">Visuale</span></li>
+        <li><kbd data-i18n-key="minigame_hud_key_left">CLIC SINISTRO</kbd> <span data-i18n-key="minigame_hud_controls_shoot">Spara</span></li>
+        <li><kbd data-i18n-key="minigame_hud_key_right">CLIC DESTRO</kbd> <span data-i18n-key="minigame_hud_controls_aim">Mira</span></li>
+        <li><kbd>1 2</kbd> <span data-i18n-key="minigame_hud_controls_weapon">Cambia arma</span></li>
+        <li><kbd>R</kbd> <span data-i18n-key="minigame_hud_controls_reload">Ricarica</span></li>
+        <li><kbd>C</kbd> <span data-i18n-key="minigame_hud_controls_crouch">Accovacciati, fai meno rumore</span></li>
+        <li><kbd>E</kbd> <span data-i18n-key="minigame_hud_controls_eliminate">Elimina alle spalle</span></li>
+        <li><kbd>R</kbd> <span data-i18n-key="minigame_hud_controls_stun">Stordisci alle spalle</span></li>
+        <li><kbd data-i18n-key="minigame_hud_key_hold">CLIC DESTRO + E</kbd> <span data-i18n-key="minigame_hud_controls_hold">Immobilizza alle spalle</span></li>
+        <li><kbd>ESC</kbd> <span data-i18n-key="minigame_hud_controls_unlock">Pausa</span></li>
+      </ul>
+    </div>
+    <p class="mg-tempo" id="minigioco-tempo">00:00</p>
+    <div class="mg-obiettivi">
+      <p class="mg-obiettivi-titolo" data-i18n-key="minigame_hud_objectives">OBIETTIVI</p>
+      <p>- <span data-i18n-key="minigame_hud_eliminations">Ferma le guardie:</span> <span id="minigioco-eliminazioni">0</span>/<span id="minigioco-guardie">3</span></p>
+    </div>
+    <!-- Cosa si può fare adesso: si vede una riga alla volta -->
+    <div class="mg-azione">
+      <p class="mg-avviso" data-avviso="spalle" hidden>[E] <span data-i18n-key="minigame_hud_eliminate">Elimina</span> &nbsp; [R] <span data-i18n-key="minigame_hud_stun">Stordisci</span></p>
+      <p class="mg-avviso" data-avviso="immobilizza" hidden>[E] <span data-i18n-key="minigame_hud_hold">Immobilizza</span></p>
+      <p class="mg-avviso" data-avviso="ricarica" hidden>[R] <span data-i18n-key="minigame_hud_controls_reload">Ricarica</span></p>
+    </div>
+    <!-- Guardia immobilizzata: battute e scelte sono quelle del gioco (Assets/Resources/InterrogationProfiles) -->
+    <div class="mg-ostaggio">
+      <p class="mg-battuta" data-battuta="inizio" data-i18n-key="minigame_talk_start">(Tieni il nemico sotto tiro...)</p>
+      {[1, 2, 3].flatMap((g) => [1, 2].map((n) => <p class="mg-battuta" data-battuta={`${g}-${n}`} data-i18n-key={`minigame_talk_${g}_${n}`} hidden></p>))}
+      <p class="mg-battuta" data-battuta="fine" data-i18n-key="minigame_talk_end" hidden>(Non ha più niente da dire.)</p>
+      <ul class="mg-scelte">
+        <li><kbd>T</kbd> <span data-i18n-key="minigame_choice_talk">Parla</span></li>
+        <li><kbd>E</kbd> <span data-i18n-key="minigame_hud_eliminate">Elimina</span></li>
+        <li><kbd>R</kbd> <span data-i18n-key="minigame_hud_stun">Stordisci</span></li>
+        <li><kbd>G</kbd> <span data-i18n-key="minigame_choice_prisoner">Fai prigioniero</span></li>
+        <li><kbd>Q</kbd> <span data-i18n-key="minigame_choice_release">Rilascia</span></li>
+      </ul>
+    </div>
+    <p class="mg-arma"><span id="minigioco-arma"></span> <span class="mg-colpi" id="minigioco-colpi"></span><span class="mg-scorta">/<span id="minigioco-scorta"></span></span></p>
+    <div class="mg-stato">
+      <p class="mg-ombra-si" data-i18n-key="minigame_hud_shadow">SEI IN OMBRA</p>
+      <p class="mg-ombra-no" data-i18n-key="minigame_hud_moonlight">SEI ALLA LUCE DELLA LUNA</p>
+      <p class="mg-allerta-calma" data-i18n-key="minigame_hud_undetected">NON RILEVATO</p>
+      <p class="mg-allerta-sospetto" data-i18n-key="minigame_hud_suspicion">TI STANNO NOTANDO</p>
+      <p class="mg-allerta-scoperto" data-i18n-key="minigame_hud_detected">SCOPERTO</p>
+    </div>
+  </div>
+
+  <div class="mg-schermo mg-schermo-inizio">
+    <h1 class="mg-titolo" data-i18n-key="minigame_start_title">INFILTRAZIONE</h1>
+    <div class="mg-solo-computer">
+      <p data-i18n-key="minigame_start_text">Ferma le guardie senza farti scoprire.<br />Usa le ombre a tuo vantaggio.</p>
+      <p class="mg-errore" id="minigioco-errore" data-i18n-key="minigame_error" hidden>Il minigioco non si è caricato. Riprova.</p>
+      <button type="button" class="mg-pulsante" id="minigioco-start-button" data-i18n-key="minigame_start_button">INIZIA</button>
+    </div>
+    <p class="mg-solo-telefono" data-i18n-key="minigame_desktop_only">Si gioca da computer, con mouse e tastiera.</p>
+  </div>
+
+  <div class="mg-schermo mg-schermo-caricamento">
+    <p data-i18n-key="minigame_loading">Caricamento...</p>
+  </div>
+
+  <div class="mg-schermo mg-schermo-pausa">
+    <h2 class="mg-titolo" data-i18n-key="minigame_pause_title">PAUSA</h2>
+    <button type="button" class="mg-pulsante" id="minigioco-riprendi" data-i18n-key="minigame_resume">RIPRENDI</button>
+    <a href="/" class="mg-pulsante" data-i18n-key="minigame_exit">ESCI</a>
+  </div>
+
+  <!-- Come nel gioco: schermo nero, tempo, citazione, RICOMINCIA. Le citazioni vengono da Assets/Resources/Quotes -->
+  <div class="mg-schermo mg-schermo-sconfitta">
+    <p class="mg-tempo-finale"></p>
+    <div class="mg-citazioni">
+      {[1, 2, 3, 4, 5].map((n) => <blockquote class="mg-citazione" data-i18n-key={`minigame_quote_${n}`} hidden></blockquote>)}
+    </div>
+    <button type="button" class="mg-pulsante mg-ricomincia" data-i18n-key="minigame_restart">RICOMINCIA</button>
+    <a href="/" class="mg-pulsante" data-i18n-key="minigame_exit">ESCI</a>
+  </div>
+
+  <div class="mg-schermo mg-schermo-vittoria">
+    <p class="mg-tempo-finale"></p>
+    <h2 class="mg-titolo" data-i18n-key="minigame_win_title">MISSIONE COMPLETATA</h2>
+    <p class="mg-esiti">
+      <span class="mg-esito" data-esito="eliminata" hidden><span data-i18n-key="minigame_win_eliminated">Eliminate:</span> <b></b></span>
+      <span class="mg-esito" data-esito="stordita" hidden><span data-i18n-key="minigame_win_stunned">Stordite:</span> <b></b></span>
+      <span class="mg-esito" data-esito="prigioniera" hidden><span data-i18n-key="minigame_win_prisoners">Prigioniere:</span> <b></b></span>
+      <span class="mg-esito" data-esito="rilasciata" hidden><span data-i18n-key="minigame_win_released">Rilasciate:</span> <b></b></span>
+    </p>
+    <p data-i18n-key="minigame_win_text">Questo è solo l'inizio della Resistenza.</p>
+    <button type="button" class="mg-pulsante mg-ricomincia" data-i18n-key="minigame_restart">RICOMINCIA</button>
+    <a href="/" class="mg-pulsante" data-i18n-key="minigame_exit">ESCI</a>
+  </div>
+</div>

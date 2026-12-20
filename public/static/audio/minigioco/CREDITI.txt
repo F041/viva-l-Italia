@@ -1,0 +1,15 @@
+Suoni del minigioco
+===================
+
+suoni.dat è il pacchetto audio del minigioco e ne fa parte: i suoni non sono distribuiti per essere riusati altrove.
+
+Sparo del Nagant M1895   Pole Position Production, Smith & Wesson M29 .44 Magnum (Sonniss #GameAudioGDC 2016)
+Sparo del Carcano M91    Gamemaster Audio, Gun Sound Pack (Sonniss #GameAudioGDC 2017)
+                         Licenza Sonniss GDC Bundle: https://sonniss.com/gdc-bundle-license/
+Riarmo del Carcano M91   registrazione originale di Viktor per Viva l'Italia. Tutti i diritti riservati.
+Scatto a vuoto           The Free Firearm Sound Library, CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/)
+Meccanica del Nagant     The Free Firearm Sound Library, Ruger Single Six, CC0 1.0
+Pacchetto del Carcano    The Free Firearm Sound Library, M1 (Mosin), CC0 1.0
+Passi, tonfo, notte      Nox_Sound, Essentials Series, CC0 1.0 (https://nox-sound-design.itch.io/essentials-series-sfx-nox-sound)
+
+Volume, taglio e formato sono adattati al web.

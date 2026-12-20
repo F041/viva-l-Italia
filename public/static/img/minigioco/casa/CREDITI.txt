@@ -1,0 +1,19 @@
+Texture delle case del minigioco
+================================
+
+Da Poly Haven (https://polyhaven.com), licenza CC0 1.0 (pubblico dominio):
+
+intonaco.webp                      yellow_plaster
+pietra.webp, pietra-rilievo.webp   old_stone_wall
+coppi.webp, coppi-rilievo.webp     clay_roof_tiles_02
+assi.webp                          worn_planks
+portone.webp                       wooden_gate
+porta.webp                         rough_pine_door
+
+prato.webp                         forrest_ground_01
+sentiero.webp                      rocky_trail
+corteccia.webp                     bark_brown_02
+
+Modifiche: ridotte, colori attenuati, convertite in WebP.
+
+finestra.webp, lume.webp, persiana.webp: infissi di Viva l'Italia, ripresi dal gioco. Tutti i diritti riservati.

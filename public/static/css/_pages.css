@@ -701,76 +701,6 @@
     margin: -3rem auto 2rem auto; /* Spaziatura per avvicinarlo al titolo */
 }
 
-.contenitore-canvas-gioco {
-    width: 100%;
-    max-width: 900px; /* Limita la larghezza massima */
-    margin: 0 auto;
-    aspect-ratio: 16 / 9; /* Mantiene le proporzioni di un monitor widescreen */
-    background-color: #000000;
-    border: 1px solid #333;
-    position: relative; /* NUOVA RIGA: Fondamentale per contenere l'overlay */
-}
-
-#gioco-3d-canvas {
-    width: 100%;
-    height: 100%;
-    display: block; /* Rimuove eventuali spazi bianchi sotto il canvas */
-}
-
-
-.minigioco-overlay {
-    position: absolute;
-    inset: 0; /* Shorthand per top, right, bottom, left = 0 */
-    background-color: rgba(10, 10, 10, 0.9);
-    z-index: 5; /* Assicura che sia sopra il canvas */
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    text-align: center;
-    padding: 20px;
-    backdrop-filter: blur(4px);
-}
-
-.minigioco-overlay-contenuto {
-    max-width: 500px;
-}
-
-.minigioco-titolo {
-    font-family: 'Cinzel', serif;
-    font-size: 3rem; /* Aumentato per più impatto */
-    color: var(--accent);
-    text-transform: uppercase;
-    margin-bottom: 1.5rem; /* Aumentato spazio sotto */
-    letter-spacing: 2px; /* Aggiunto per eleganza */
-}
-
-.minigioco-istruzioni {
-    font-family: sans-serif;
-    font-size: 1.1rem; /* Leggermente più grande */
-    color: #a0aec0;
-    line-height: 1.7;
-    margin-bottom: 3rem; /* Più spazio sopra il pulsante */
-}
-
-.pulsante-minigioco {
-    padding: 12px 30px;
-    background-color: var(--accent);
-    color: #111111;
-    border: 2px solid var(--accent);
-    text-decoration: none;
-    text-transform: uppercase;
-    font-family: 'Cinzel', serif;
-    font-weight: bold;
-    font-size: 1rem;
-    cursor: pointer;
-    transition: all 0.3s ease;
-}
-
-.pulsante-minigioco:hover {
-    background-color: transparent;
-    color: var(--accent);
-}
-
 /* ==========================================================================
    STILI DISCLAIMER MINIGIOCO (NUOVO)
    ========================================================================== */
@@ -784,6 +714,15 @@
     margin: 2rem auto 0 auto; /* Spazio sopra il disclaimer */
     padding: 0 20px;
     line-height: 1.6;
+}
+
+.disclaimer-minigioco + .disclaimer-minigioco {
+    margin-top: 0.5rem;
+}
+
+.disclaimer-minigioco a {
+    color: inherit;
+    text-decoration: underline;
 }
 
 .milestone.attivo {

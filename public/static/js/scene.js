@@ -1,91 +1,153 @@
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { creaCasa, pietra, scatola, texture } from './casa.js';
+import { creaCaso, creaTerreno, creaVigna, piantaAlberi, seminaErba } from './verde.js';
 
-// Funzione helper per creare un edificio e aggiungerlo alla scena/ostacoli
-function createBuilding(scene, obstacles, position, size, color = 0x3a2a1a) {
-    const geometry = new THREE.BoxGeometry(size.x, size.y, size.z);
-    const material = new THREE.MeshStandardMaterial({ 
-        color, 
-        roughness: 0.9, 
-        metalness: 0.1 
-    });
-    const building = new THREE.Mesh(geometry, material);
-    building.position.set(position.x, size.y / 2, position.z);
-    building.castShadow = true;
-    building.receiveShadow = true;
-    scene.add(building);
-    obstacles.push(building);
+// Il villaggio del minigioco: case, muretti, alberi e ronde. Coordinate in metri, si parte da z = 40.
+
+// Finestre del piano di sopra: una candela dietro i vetri, gli scuri aperti o accostati.
+const sopra = (lato, x, altro) => ({ lato, tipo: 'finestra', x, y: 3.5, lume: true, ...altro });
+const sotto = (lato, x, altro) => ({ lato, tipo: 'finestra', x, ...altro });
+
+const CASE = [
+    // Cascina: abitazione a due piani con la stalla addossata
+    {
+        x: -7.75, z: 18, larga: 8.5, fonda: 7, alta: 5.5, tinta: 0xffe2c8, camino: { x: -2.6, z: -1.2 },
+        aperture: [
+            { lato: 'sud', tipo: 'porta', x: 0 }, sotto('sud', -2.6), sotto('sud', 2.6, { chiusa: true }),
+            sopra('sud', -2.6), sopra('sud', 0, { accostata: true }), sopra('sud', 2.6),
+            { lato: 'nord', tipo: 'porta', x: -2 }, sotto('nord', 2, { chiusa: true }), sopra('nord', -2, { accostata: true }), sopra('nord', 2),
+            sopra('ovest', 0, { accostata: true }),
+        ],
+    },
+    {
+        x: -0.75, z: 18.2, larga: 5.5, fonda: 6.4, alta: 3.9, tinta: 0xe8cdb8, unita: ['ovest'],
+        aperture: [{ lato: 'sud', tipo: 'portone', x: 0.2 }, { lato: 'est', tipo: 'fienile', x: 0, y: 3.5 }, sotto('nord', 0, { chiusa: true })],
+    },
+    // Casa lunga a ovest, con la facciata sul cortile
+    {
+        x: -15, z: -10, larga: 12, fonda: 8, alta: 5.5, giro: 1, tinta: 0xf2d3bf, camino: { x: 3.2, z: 1.3 },
+        aperture: [
+            { lato: 'sud', tipo: 'porta', x: -1.4 }, sotto('sud', -4), sotto('sud', 1.4, { chiusa: true }), sotto('sud', 4),
+            sopra('sud', -4, { accostata: true }), sopra('sud', -1.4), sopra('sud', 1.4), sopra('sud', 4, { accostata: true }),
+            sotto('nord', -3, { chiusa: true }), sotto('nord', 3, { chiusa: true }), sopra('nord', -3), sopra('nord', 3, { accostata: true }),
+            sopra('est', 0), sopra('ovest', 0, { accostata: true }),
+        ],
+    },
+    // Casa a nord-est
+    {
+        x: 10, z: -15, larga: 10, fonda: 8, alta: 5.5, tinta: 0xffeedd, camino: { x: 2.8, z: -1.4 },
+        aperture: [
+            { lato: 'sud', tipo: 'porta', x: 1.2 }, sotto('sud', -3, { chiusa: true }), sotto('sud', 3.6),
+            sopra('sud', -3), sopra('sud', 0.3, { accostata: true }), sopra('sud', 3.6),
+            sotto('nord', 0, { chiusa: true }), sopra('nord', -2.5), sopra('nord', 2.5, { accostata: true }),
+            sopra('ovest', 0), sopra('est', 0, { accostata: true }),
+        ],
+    },
+    // Stalla e fienile in pietra
+    {
+        x: 15, z: 10, larga: 6, fonda: 6, alta: 3, giro: 3, muri: 'pietra', tinta: 0xfff2e2,
+        aperture: [{ lato: 'sud', tipo: 'portone', x: 0 }, { lato: 'est', tipo: 'porta', x: 1 }, { lato: 'ovest', tipo: 'fienile', x: 0, y: 2.5 }],
+    },
+    {
+        x: 0, z: 0, larga: 5, fonda: 5, alta: 3.2, muri: 'pietra', tinta: 0xeee0d0,
+        aperture: [{ lato: 'sud', tipo: 'portone', x: 0 }, { lato: 'est', tipo: 'fienile', x: 0, y: 2.5 }, { lato: 'ovest', tipo: 'fienile', x: 0, y: 2.5 }],
+    },
+];
+
+// Muretti a secco [x0, z0, x1, z1]: in piedi si guarda oltre, accovacciati si resta coperti.
+const MURETTI = [[3.5, 31, 12, 31], [-15, 31, -5, 31], [-15, 4, -9.5, 4], [6, 7.5, 6, 14], [5.5, -9, 5.5, -3.5], [22, -14, 22, -6]];
+const ALTEZZA_MURETTO = 1.05;
+
+const SENTIERI = [
+    [[0, 49], [0.5, 38], [0, 31], [1.5, 26], [4.5, 20], [4, 12], [4.3, 4], [4, -6], [2, -14], [2.5, -28], [-2, -49]],
+    [[1.2, 26.5], [-3, 24.8], [-8, 24], [-10, 24]],
+    [[4, 5.5], [-4, 5], [-9, 1], [-9.5, -8]],
+    [[4.2, 5], [9, 5], [11, 9]],
+    [[3.8, -7], [8, -9], [11.2, -10]],
+];
+
+const FILARI = [12, 15, 18, 21, 24].map((z) => ({ x0: 25, x1: 39, z }));
+
+// Guardie: ognuna gira sul suo percorso
+const RONDE = [
+    [[-21, 0], [-21, -18], [-8, -18], [-8, 0]],
+    [[10, 0], [20, -5], [10, -10]],
+    [[-10, 23.5], [15, 23.5]],
+];
+
+function creaMuretti(scene, ostacoli) {
+    const caso = creaCaso(5);
+    const sassi = [];
+    for (const [x0, z0, x1, z1] of MURETTI) {
+        const lungo = Math.hypot(x1 - x0, z1 - z0);
+        const verso = -Math.atan2(z1 - z0, x1 - x0);
+        const posa = new THREE.Matrix4().makeRotationY(verso).setPosition((x0 + x1) / 2, 0, (z0 + z1) / 2);
+        sassi.push(scatola(lungo, 0.92, 0.5, 2).translate(0, 0.46, 0).applyMatrix4(posa));
+        // Lastre di copertina, mai allineate
+        for (let d = -lungo / 2; d < lungo / 2 - 0.1;) {
+            const pezzo = Math.min(0.45 + caso() * 0.5, lungo / 2 - d);
+            const alto = 0.1 + caso() * 0.06;
+            sassi.push(scatola(pezzo - 0.02, alto, 0.56 + caso() * 0.08, 1.6)
+                .rotateY((caso() - 0.5) * 0.06).translate(d + pezzo / 2, 0.91 + alto / 2, (caso() - 0.5) * 0.04).applyMatrix4(posa));
+            d += pezzo;
+        }
+        ostacoli.push(new THREE.Box3(
+            new THREE.Vector3(Math.min(x0, x1) - (z0 === z1 ? 0 : 0.25), 0, Math.min(z0, z1) - (z0 === z1 ? 0.25 : 0)),
+            new THREE.Vector3(Math.max(x0, x1) + (z0 === z1 ? 0 : 0.25), ALTEZZA_MURETTO, Math.max(z0, z1) + (z0 === z1 ? 0.25 : 0))));
+    }
+    const mesh = new THREE.Mesh(mergeGeometries(sassi), pietra(0xe6ddd0));
+    mesh.castShadow = mesh.receiveShadow = true;
+    scene.add(mesh);
 }
 
-// Funzione helper per creare un albero stilizzato
-function createTree(scene, obstacles, position) {
-    const treeMaterialTrunk = new THREE.MeshStandardMaterial({ color: 0x4a2e1a });
-    const treeMaterialLeaves = new THREE.MeshStandardMaterial({ color: 0x1a4a1a });
-    
-    const trunkHeight = 3 + Math.random() * 2;
-    const trunkGeometry = new THREE.CylinderGeometry(0.2, 0.3, trunkHeight, 8);
-    const leavesGeometry = new THREE.ConeGeometry(1.5, 6, 8);
-
-    const tree = new THREE.Group();
-    const trunk = new THREE.Mesh(trunkGeometry, treeMaterialTrunk);
-    trunk.castShadow = true;
-    
-    const leaves = new THREE.Mesh(leavesGeometry, treeMaterialLeaves);
-    leaves.position.y = trunkHeight / 2 + 2;
-    leaves.castShadow = true;
-    
-    tree.add(trunk);
-    tree.add(leaves);
-    tree.position.set(position.x, trunkHeight / 2, position.z);
-    
-    scene.add(tree);
-    
-    // Aggiungiamo solo il tronco come ostacolo fisico per semplicità
-    const trunkCollider = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.4, trunkHeight, 8));
-    trunkCollider.position.copy(tree.position);
-    obstacles.push(trunkCollider); // Non lo aggiungiamo alla scena, serve solo per il calcolo delle collisioni
+// Cataste di legna contro i muri: [x, z, lunga, giro in quarti]
+function creaCataste(scene, ostacoli, posti) {
+    const caso = creaCaso(9);
+    const ceppi = [];
+    for (const [x, z, lunga, giro] of posti) {
+        const posa = new THREE.Matrix4().makeRotationY(giro * Math.PI / 2).setPosition(x, 0, z);
+        for (let fila = 0; fila < 6; fila++) {
+            for (let d = -lunga / 2 + 0.1 + (fila % 2) * 0.1; d < lunga / 2 - 0.05; d += 0.2) {
+                const r = 0.085 + caso() * 0.03;
+                ceppi.push(new THREE.CylinderGeometry(r, r, 0.5 + caso() * 0.08, 7).rotateX(Math.PI / 2).translate(d, 0.1 + fila * 0.17, 0).applyMatrix4(posa));
+            }
+        }
+        const [a, b] = giro % 2 ? [0.3, lunga / 2] : [lunga / 2, 0.3];
+        ostacoli.push(new THREE.Box3(new THREE.Vector3(x - a, 0, z - b), new THREE.Vector3(x + a, 1.1, z + b)));
+    }
+    const mesh = new THREE.Mesh(mergeGeometries(ceppi), new THREE.MeshStandardMaterial({ map: texture.corteccia, roughness: 1, color: 0xd8c4ab }));
+    mesh.castShadow = mesh.receiveShadow = true;
+    scene.add(mesh);
 }
 
-// Funzione principale che costruisce l'intera scena
+// Alberi del villaggio, poi il bosco sulle colline intorno
+function posizioniAlberi() {
+    const caso = creaCaso(13);
+    const posti = [[20, -20, 1.2], [-25, 5, 1.15], [8, 27, 1], [-18, 25, 1.1], [27, 3, 1], [-28, -22, 1.2], [-3, -24, 1.05], [-34, 30, 1.2], [31, -28, 1.1], [-22, 14, 0.95], [20, 36, 1.1], [-38, -6, 1.2]];
+    for (let i = 0; i < 150; i++) {
+        const angolo = caso() * Math.PI * 2;
+        const raggio = 73 + caso() * 45;
+        posti.push([Math.cos(angolo) * raggio, Math.sin(angolo) * raggio, 1.1 + caso() * 0.7]);
+    }
+    return posti;
+}
+
+// Costruisce l'intera scena.
+// ostacoli: scatole che fermano il giocatore e la vista delle guardie.
+// coperture: scatole che fanno ombra alla luce della luna.
+// suSentiero(x, z): da 0 a 1, quanto si cammina sulla ghiaia.
 export function createPiedmontScene(scene) {
-    const obstacles = [];
+    const ostacoli = [];
+    const coperture = [];
+    const suSentiero = creaTerreno(scene, SENTIERI);
+    CASE.forEach((casa) => creaCasa(scene, ostacoli, coperture, casa));
+    creaMuretti(scene, ostacoli);
+    creaCataste(scene, ostacoli, [[-12.35, 17, 2.4, 1], [8.7, -10.65, 1.6, 0], [-2.85, 0.6, 2.2, 1]]);
+    creaVigna(scene, ostacoli, FILARI, new THREE.MeshStandardMaterial({ map: texture.corteccia, roughness: 1 }));
+    piantaAlberi(scene, ostacoli, coperture, posizioniAlberi());
+    seminaErba(scene, ostacoli, suSentiero, 9000);
 
-    // 1. TERRENO ERBOSO
-    const groundGeometry = new THREE.PlaneGeometry(100, 100);
-    const groundMaterial = new THREE.MeshStandardMaterial({ color: 0x1a2a1a, roughness: 0.95 });
-    const ground = new THREE.Mesh(groundGeometry, groundMaterial);
-    ground.rotation.x = -Math.PI / 2;
-    ground.receiveShadow = true;
-    scene.add(ground);
-
-    // 2. EDIFICI SPARSI
-    const buildingPositions = [
-        { pos: new THREE.Vector3(-15, 0, -10), size: new THREE.Vector3(8, 4, 12) },
-        { pos: new THREE.Vector3(10, 0, -15), size: new THREE.Vector3(10, 5, 8) },
-        { pos: new THREE.Vector3(15, 0, 10), size: new THREE.Vector3(6, 3, 6) },
-        { pos: new THREE.Vector3(-5, 0, 18), size: new THREE.Vector3(14, 4, 7) },
-        { pos: new THREE.Vector3(0, 0, 0), size: new THREE.Vector3(5, 3, 5) } // Un piccolo fienile al centro
-    ];
-
-    buildingPositions.forEach(b => {
-        createBuilding(scene, obstacles, b.pos, b.size);
-    });
-
-    // 3. ALBERI PER CREARE COPERTURE
-    createTree(scene, obstacles, new THREE.Vector3(20, 0, -20));
-    createTree(scene, obstacles, new THREE.Vector3(-25, 0, 5));
-    createTree(scene, obstacles, new THREE.Vector3(8, 0, 25));
-    createTree(scene, obstacles, new THREE.Vector3(-18, 0, 25));
-
-
-    // 4. PERCORSI DEI NEMICI ADATTATI ALLA NUOVA SCENA
-    const enemyRoutes = [
-        // Sentinella 1: Gira intorno all'edificio in basso a sinistra
-        { x: -18, z: 0, route: [{x: -18, z: 0}, {x: -18, z: -18}, {x: -8, z: -18}, {x: -8, z: 0}] },
-        // Sentinella 2: Pattuglia l'area a destra
-        { x: 10, z: 0, route: [{x: 10, z: 0}, {x: 20, z: -5}, {x: 10, z: -10}] },
-        // Sentinella 3: Vigila l'area in alto
-        { x: -10, z: 25, route: [{x: -10, z: 25}, {x: 15, z: 25}] }
-    ];
-
-    return { obstacles, enemyRoutes };
+    const enemyRoutes = RONDE.map((giro) => ({ route: giro.map(([x, z]) => ({ x, z })) }));
+    return { ostacoli, coperture, enemyRoutes, suSentiero };
 }

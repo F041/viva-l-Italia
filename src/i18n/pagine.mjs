@@ -52,6 +52,14 @@ export const PAGINE_TRADOTTE = [
       "Screenshots of VIVA L'ITALIA: the hideout, the map, a checkpoint and the Breda Mod.30 machine gun.",
   },
   {
+    it: '/minigioco.html',
+    en: '/en/minigioco.html',
+    file: 'minigioco.html',
+    titolo: "Minigame - Viva l'Italia",
+    descrizione:
+      "Play the VIVA L'ITALIA minigame in your browser: sneak in at night, use the shadows and eliminate the guards without being spotted. On a computer, free.",
+  },
+  {
     it: '/svizzeri.html',
     en: '/en/svizzeri.html',
     file: 'svizzeri.html',
