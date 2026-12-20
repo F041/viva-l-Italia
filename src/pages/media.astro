@@ -23,7 +23,7 @@ const immagini = media.immagini.map((item) => ({
         <div class="griglia-media-estesa" id="galleria-contenitore">
           {immagini.map((item) => (
             <a href={item.url} class="elemento-media hidden">
-              <img loading="lazy" src={item.url} alt={item.didascalia} />
+              <img loading="lazy" src={item.url} alt={item.didascalia} data-i18n-alt={item.caption_key} />
               <div class="overlay-media">
                 <p data-i18n-key={item.caption_key}>{item.didascalia}</p>
               </div>

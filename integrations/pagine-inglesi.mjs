@@ -97,6 +97,12 @@ function applicaTesti(radice, traduzioni, segnaposto) {
     if (!testo) { chiaviMancanti++; continue; }
     elemento.set_content(sostituisciSegnaposto(testo, segnaposto));
   }
+  // Testo alternativo delle immagini: <img data-i18n-alt="chiave">
+  for (const immagine of radice.querySelectorAll('[data-i18n-alt]')) {
+    const testo = traduzioni[immagine.getAttribute('data-i18n-alt')];
+    if (!testo) { chiaviMancanti++; continue; }
+    immagine.setAttribute('alt', escapeAttributo(sostituisciSegnaposto(testo, segnaposto)));
+  }
   return chiaviMancanti;
 }
 
