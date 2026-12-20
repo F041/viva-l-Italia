@@ -14,10 +14,10 @@ const VELOCITA_ACCOVACCIATO = 2.5;
 const RALLENTA_MIRA = 0.5;
 const PRONTEZZA = 10; // quanto in fretta si prende e si perde velocità
 const CADENZA = { piedi: 2.6, accovacciato: 3.6 }; // radianti di passo per ogni metro percorso: un giro, un passo
-const SENSIBILITA = 0.002;
+const SENSIBILITA = 0.0013;
 const INCLINAZIONE_MASSIMA = 1.22;
-const CAMPO_VISIVO = 75;
-const ALTEZZA_OCCHI = 1.6;
+const CAMPO_VISIVO = 40; // in verticale, come nel gioco
+const ALTEZZA_OCCHI = 1.67;
 const ALTEZZA_OCCHI_ACCOVACCIATO = 0.9;
 // Movimenti della visuale: dondolio del passo in metri, respiro da fermi, inclinazione camminando di lato.
 const VISUALE = { altezza: 0.042, lato: 0.022, respiro: 0.008, inclina: THREE.MathUtils.degToRad(2) };
@@ -38,7 +38,6 @@ const VELOCITA_AFFONDO = 7;
 
 // Chi scopre il giocatore avvisa le guardie entro questa distanza, in metri.
 const PORTATA_GRIDO = 20;
-const COLPI_PER_CADERE = 3;
 
 const PARTENZA = new THREE.Vector3(0, 1, 40);
 const DIREZIONE_LUNA = new THREE.Vector3(20, 21, 11).normalize();
@@ -94,7 +93,7 @@ export async function avviaPartita({ radice, canvas, catturaMouse }) {
 
     const daFermo = () => ({
         rotation: 0, inclinazione: 0, accovacciato: false, altezza: ALTEZZA_OCCHI, altezzaVoluta: ALTEZZA_OCCHI, vx: 0, vz: 0, lato: 0, // lato: velocità di lato, da -1 a 1
-        passo: 0, passi: 0, andatura: 0, inMoto: false, colpito: 0,
+        passo: 0, passi: 0, andatura: 0, inMoto: false,
         scossa: { alto: 0, lato: 0, rollio: 0 }, // rinculo e colpi presi, tornano a zero da soli
         prima: { rotation: 0, inclinazione: 0 }, girata: { x: 0, y: 0 } // quanto gira la visuale, in radianti al secondo
     });
@@ -135,7 +134,7 @@ export async function avviaPartita({ radice, canvas, catturaMouse }) {
         armi.reset();
         scrivi(testoEliminazioni, '0');
         segna('allerta', 'calma');
-        segna('ferite', '0');
+        segna('ferito', 'no');
         gioca();
     }
 
@@ -355,11 +354,11 @@ export async function avviaPartita({ radice, canvas, catturaMouse }) {
         // Da lontano, accovacciati o in movimento si è più difficili da colpire.
         const precisione = THREE.MathUtils.clamp(0.95 - distanza / 40, 0.25, 0.9) * (giocatore.accovacciato ? 0.7 : 1) * (giocatore.inMoto ? 0.7 : 1);
         if (fine || Math.random() > precisione) return;
-        giocatore.colpito++;
-        segna('ferite', String(giocatore.colpito));
+        // Un colpo di Carcano basta, per il giocatore come per le guardie.
+        segna('ferito', 'si');
         giocatore.scossa.alto += 0.06;
         giocatore.scossa.rollio += dove.lato > 0 ? 0.07 : -0.07;
-        if (giocatore.colpito >= COLPI_PER_CADERE) fine = { stato: 'sconfitta', fra: 1.6 };
+        fine = { stato: 'sconfitta', fra: 1.6 };
     }
 
     // --- Movimento: un asse alla volta, così lungo i muri si scivola invece di bloccarsi ---

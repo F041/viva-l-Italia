@@ -99,7 +99,7 @@ html:has(.minigioco:not([data-stato='inizio'])) { overflow: hidden; }
     color: var(--accent);
 }
 
-/* Ferite: il bordo si arrossa a ogni colpo preso */
+/* Colpito: il bordo si arrossa mentre si cade */
 .mg-ferite {
     position: absolute;
     inset: 0;
@@ -109,9 +109,7 @@ html:has(.minigioco:not([data-stato='inizio'])) { overflow: hidden; }
     transition: opacity 0.25s ease;
 }
 
-.minigioco[data-ferite='1'] .mg-ferite { opacity: 0.45; }
-.minigioco[data-ferite='2'] .mg-ferite { opacity: 0.8; }
-.minigioco[data-ferite='3'] .mg-ferite { opacity: 1; }
+.minigioco[data-ferito='si'] .mg-ferite { opacity: 1; }
 
 .mg-tempo {
     top: 2cqw;

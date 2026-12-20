@@ -12,19 +12,20 @@ import { Revolver, CICLO as CICLO_REVOLVER } from './revolver.js';
 
 // Pose nello spazio della camera (X a destra, Y in alto, -Z davanti; rotazioni XYZ in gradi).
 // posa: arma al fianco. mira: tacca e mirino sull'asse della camera. ricarica: arma girata verso gli occhi.
+// rinculo.perno: quanto sta dietro l'origine, in metri, il punto attorno a cui l'arma si impenna (polso o spalla).
 // rumore: distanza in metri a cui le guardie sentono lo sparo. danno: alle gambe, 100 abbatte; testa e busto sono sempre mortali.
 export const ARMI = {
     nagant: {
         nome: 'NAGANT M1895',
         modello: '/static/models/nagant-m1895-lowpoly.glb',
-        posa: { posizione: [0.15, -0.14, -0.52], rotazione: [3, 9, 0] },
-        mira: { posizione: [0, -0.0143, -0.56], rotazione: [0.4, 0, 0], fov: 58 },
-        ricarica: { posizione: [0.04, -0.09, -0.47], rotazione: [24, 42, 42] },
+        posa: { posizione: [0.148, -0.081, -0.61], rotazione: [0, 0, 0] },
+        mira: { posizione: [0, -0.0143, -0.61], rotazione: [0.4, 0, 0], fov: 30 },
+        ricarica: { posizione: [0.05, -0.08, -0.75], rotazione: [24, 42, 42] },
         volata: [0, 0, -0.03],
         danno: 50,
         rumore: 24,
         attesa: CICLO_REVOLVER,
-        rinculo: { indietro: 0.06, alza: 13, visuale: 0.03 },
+        rinculo: { indietro: 0.06, alza: 13, perno: 0.22, visuale: 0.03 },
         dispersione: { fianco: 0.028, mira: 0.003 },
         suono: 'nagant-sparo'
     },
@@ -32,14 +33,14 @@ export const ARMI = {
         nome: 'CARCANO MOD. 91',
         modello: '/static/models/carcano-m91-lowpoly.glb',
         // Il calcio scorre accanto alla camera restando oltre il piano vicino (0,1 m): nessun taglio a vista.
-        posa: { posizione: [0.16, -0.21, -0.48], rotazione: [-14, 10, 9] },
-        mira: { posizione: [0, -0.0538, -0.5], rotazione: [0.57, 0, 0], fov: 48 },
-        ricarica: { posizione: [0.1, -0.2, -0.34], rotazione: [4, 14, 20] },
+        posa: { posizione: [0.1, -0.089, -0.376], rotazione: [0, 0, 0] },
+        mira: { posizione: [0, -0.0538, -0.35], rotazione: [0.57, 0, 0], fov: 20 },
+        ricarica: { posizione: [0.1, -0.16, -0.6], rotazione: [4, 14, 20] },
         volata: [0, 0.01, -0.96],
         danno: 100,
         rumore: 60,
         attesa: CICLO_FUCILE,
-        rinculo: { indietro: 0.08, alza: 6, visuale: 0.055 },
+        rinculo: { indietro: 0.08, alza: 6, perno: 0.35, visuale: 0.055 },
         dispersione: { fianco: 0.04, mira: 0.0015 },
         suono: 'carcano-sparo'
     }
@@ -199,6 +200,7 @@ export function creaArmi(camera, suona) {
         // Rinculo: colpo secco, ritorno morbido, con un piccolo rimbalzo.
         const q = daSparo;
         const spinta = q < 1.2 ? Math.min(q / 0.03, 1) * Math.exp(-Math.max(q - 0.03, 0) * 7) * Math.cos(Math.max(q - 0.03, 0) * 7) : 0;
+        const impennata = spinta * dati.rinculo.alza * (1 - m * 0.6);
         const dondolo = andatura * (1 - m * 0.85) * (1 - r * 0.6);
         const respiro = lerp(RESPIRO.fianco, RESPIRO.mira, m);
         const lavoro = meccanica.lavoro ?? 0;
@@ -210,12 +212,12 @@ export function creaArmi(camera, suona) {
         posizione.fromArray(dati.posa.posizione).lerp(appoggio.fromArray(dati.mira.posizione), m).lerp(appoggio.fromArray(dati.ricarica.posizione), r);
         arma.gruppo.position.set(
             posizione.x + Math.sin(bobbing * 0.5) * DONDOLIO.lato * dondolo + Math.sin(tempo * 0.83) * respiro * 0.6 + ritardo.x * peso - ritardo.lato * 0.008 * peso - affondo * 0.1,
-            posizione.y - Math.abs(Math.cos(bobbing * 0.5)) * DONDOLIO.altezza * dondolo + Math.sin(tempo * 1.55) * respiro + ritardo.y * peso - (1 - cambio) * 0.35 - lavoro * 0.02 + carico * 0.05 + affondo * 0.06,
+            posizione.y - Math.abs(Math.cos(bobbing * 0.5)) * DONDOLIO.altezza * dondolo + Math.sin(tempo * 1.55) * respiro + ritardo.y * peso - (1 - cambio) * 0.35 - lavoro * 0.02 + carico * 0.05 + affondo * 0.06 + Math.sin(gradi(impennata)) * dati.rinculo.perno,
             posizione.z + spinta * dati.rinculo.indietro + carico * 0.07 - affondo * 0.2
         );
         const rotazione = (asse) => lerp(lerp(dati.posa.rotazione[asse], dati.mira.rotazione[asse], m), dati.ricarica.rotazione[asse], r);
         arma.gruppo.rotation.set(
-            gradi(rotazione(0) + spinta * dati.rinculo.alza * (1 - m * 0.6) + gira(ritardo.y) * 0.6 - (1 - cambio) * 30 + carico * 28 + affondo * 48),
+            gradi(rotazione(0) + impennata + gira(ritardo.y) * 0.6 - (1 - cambio) * 30 + carico * 28 + affondo * 48),
             gradi(rotazione(1) - gira(ritardo.x) + spinta * sbando * 2.5 + affondo * 25),
             gradi(rotazione(2) + Math.sin(bobbing * 0.5) * DONDOLIO.rollio * dondolo + lavoro * 6 - ritardo.lato * 2.5 * peso + spinta * sbando * 3)
         );
