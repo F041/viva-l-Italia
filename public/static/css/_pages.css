@@ -92,12 +92,15 @@
     color: #cccccc;
 }
 .articolo li::before {
-    content: '•';
-    color: #c8a15c;
-    font-size: 1.2em;
+    /* Cerchio disegnato, non il carattere "•": resta centrato sulla prima riga con qualsiasi font */
+    content: '';
+    width: 0.35em;
+    height: 0.35em;
+    border-radius: 50%;
+    background-color: #c8a15c;
     position: absolute;
-    left: 0;
-    top: 0.15em;
+    left: 0.1em;
+    top: 0.72em;
 }
 .articolo li strong { font-size: 1em; }
 

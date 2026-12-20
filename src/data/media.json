@@ -6,40 +6,28 @@
             "caption_key": "media_img_mainmenu_caption"
         },
         {
-            "url": "media/rifugio.webp",
+            "url": "media/rifugio-partigiano.webp",
             "caption_key": "media_img_rifugio1_caption"
         },
         {
-            "url": "media/rifugio2.webp",
-            "caption_key": "media_img_rifugio2_caption"
+            "url": "media/mappa-operativa.webp",
+            "caption_key": "media_img_mappa_caption"
         },
         {
-            "url": "media/ss1.webp",
-            "caption_key": "media_img_ss1_caption"
+            "url": "media/armeria.webp",
+            "caption_key": "media_img_armeria_caption"
         },
         {
-            "url": "media/ssgerman.webp",
-            "caption_key": "media_img_german_caption"
+            "url": "media/resa.webp",
+            "caption_key": "media_img_resa_caption"
         },
         {
-            "url": "media/ssimboscata1.webp",
-            "caption_key": "media_img_ambush1_caption"
+            "url": "media/sentinella-sotto-tiro.webp",
+            "caption_key": "media_img_sentinella_caption"
         },
         {
-            "url": "media/ssimboscata2.webp",
-            "caption_key": "media_img_ambush2_caption"
-        },
-        {
-            "url": "media/ssponte.webp",
-            "caption_key": "media_img_bridge1_caption"
-        },
-        {
-            "url": "media/ssponte2.webp",
-            "caption_key": "media_img_bridge2_caption"
-        },
-        {
-            "url": "media/ssponte3.webp",
-            "caption_key": "media_img_bridge3_caption"
+            "url": "media/compagno-armato.webp",
+            "caption_key": "media_img_compagno_caption"
         },
         {
             "url": "media/breda-mod30-prima-persona.webp",

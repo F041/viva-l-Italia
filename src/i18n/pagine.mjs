@@ -49,7 +49,7 @@ export const PAGINE_TRADOTTE = [
     file: 'media.html',
     titolo: "Media - Viva l'Italia",
     descrizione:
-      "Screenshots of VIVA L'ITALIA: the partisan hideout, an ambush, the bridge and the Breda Mod.30 machine gun.",
+      "Screenshots of VIVA L'ITALIA: the hideout, the map, a checkpoint and the Breda Mod.30 machine gun.",
   },
   {
     it: '/svizzeri.html',
