@@ -10,7 +10,7 @@ const PASSO = 360 / CAMERE;
 const SCORTA = 14;
 
 const ARMA_DA = 0.3, ARMA_IN = 0.35; // il pollice arma il cane: quando comincia e quanto impiega, in secondi
-export const CICLO = ARMA_DA + ARMA_IN;
+const CADENZA = 2; // secondi fra due colpi: fireRate 0,5 nel gioco
 const A_POSTO = 0.6; // chiusa la ricarica, l'arma torna al fianco e intanto può già sparare
 
 const CANE = { gradi: 45, perno: [-0.002, -0.018] }; // perno rispetto all'origine del pezzo: Y, Z
@@ -81,7 +81,7 @@ export class Revolver {
     // Grilletto: 'sparo', 'vuoto' o null se l'arma non è pronta.
     preme() {
         if (this.piano) { this.interrompi(); return null; }
-        if (this.ciclo) return null;
+        if (this.ciclo || this.daScatto < CADENZA) return null;
         const camera = this.camera(0);
         const esito = camera.stato === 'viva' ? 'sparo' : 'vuoto';
         if (esito === 'sparo') camera.stato = 'sparata';

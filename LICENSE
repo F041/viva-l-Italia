@@ -1,0 +1,32 @@
+Viva l'Italia - sito e minigioco
+© 2025-2026 Viva l'Italia. Tutti i diritti riservati.
+
+Questa repo è pubblica perché serve a pubblicare il sito, non perché il contenuto sia libero.
+Codice, testi, immagini, modelli 3D, suoni, video e marchio non si possono copiare, modificare,
+ridistribuire o riusare senza un permesso scritto: info.vivalitalia@gmail.com
+
+Opere di volontari, che ne sono gli autori:
+
+- Filippo Fondoni (https://www.youtube.com/@FilippoFondoni)
+  Carcano Mod. 91, modello 3D e texture: public/static/models/carcano-m91-lowpoly.glb
+  © Filippo Fondoni. Tutti i diritti riservati.
+
+- Viktor
+  Registrazione del riarmo del Carcano, dentro public/static/audio/minigioco/suoni.dat
+  © Viktor. Tutti i diritti riservati.
+
+I contenuti di terzi restano sotto le loro licenze, che questo file non cambia. Autori e licenze sono in:
+
+- public/static/models/CREDITI.txt
+- public/static/audio/minigioco/CREDITI.txt
+- public/static/img/minigioco/CREDITI.txt e public/static/img/minigioco/casa/CREDITI.txt
+- public/static/fonts/cinzel-OFL.txt e public/static/fonts/special-elite-LICENSE.txt
+- public/static/vendor/three-0.160.0/LICENSE
+
+----------------------------------------------------------------------------------------------
+
+© 2025-2026 Viva l'Italia. All rights reserved.
+
+This repository is public only to publish the website. Nothing in it may be copied, modified,
+redistributed or reused without written permission. The Carcano Mod. 91 3D model and textures are
+© Filippo Fondoni, all rights reserved. Third-party content keeps its own licence, listed above.

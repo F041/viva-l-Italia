@@ -7,3 +7,18 @@ dist/
 
 # Istruzioni per Claude: solo in locale
 CLAUDE.md
+
+# La repo è pubblica: mai credenziali né sorgenti degli asset (modelli, texture, suoni sciolti)
+.env*
+.claude/
+*.pem
+*.key
+*service-account*.json
+*.blend
+*.blend1
+*.fbx
+*.psd
+*.unitypackage
+*.wav
+*.mp3
+*.ogg

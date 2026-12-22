@@ -85,6 +85,8 @@
   // '~' per layout ANSI (USA), '\' per layout ISO (Europa)
   window.addEventListener('keydown', (e) => {
     const tastoConsole = e.code === 'Backquote' || e.key === '~' || e.key === '\\';
+    // Durante la partita lo stesso tasto apre la console del minigioco, non questa
+    if (['gioco', 'console'].includes(document.getElementById('minigioco')?.dataset.stato)) return;
     // Non intercettare il tasto se si sta scrivendo in un altro campo di testo
     const inAltroCampo = e.target !== consoleInput && e.target.matches && e.target.matches('input, textarea, [contenteditable]');
 

@@ -72,7 +72,8 @@ html:has(.minigioco:not([data-stato='inizio'])) { overflow: hidden; }
     text-shadow: var(--mg-ombra);
 }
 
-.minigioco[data-stato='gioco'] .mg-hud {
+.minigioco[data-stato='gioco'] .mg-hud,
+.minigioco[data-stato='console'] .mg-hud {
     display: block;
 }
 
@@ -80,6 +81,7 @@ html:has(.minigioco:not([data-stato='inizio'])) { overflow: hidden; }
 .mg-obiettivi,
 .mg-stato,
 .mg-tempo,
+.mg-fps,
 .mg-azione,
 .mg-ostaggio,
 .mg-arma {
@@ -116,6 +118,65 @@ html:has(.minigioco:not([data-stato='inizio'])) { overflow: hidden; }
     left: 50%;
     transform: translateX(-50%);
     font-size: 1.5em;
+}
+
+/* Fotogrammi al secondo: a sinistra del tempo, come nel gioco */
+.mg-fps {
+    top: 2cqw;
+    right: calc(50% + 3em);
+    font-size: 1.5em;
+}
+
+/* Console: linguetta bianca, riquadro scuro largo quanto lo schermo */
+.mg-console {
+    position: absolute;
+    top: 10px;
+    left: 16px;
+    right: 16px;
+    display: none;
+    font-family: Consolas, 'Courier New', monospace;
+    font-size: 14px;
+    line-height: 1.4;
+    color: #e6e6e6;
+}
+
+.minigioco[data-stato='console'] .mg-console { display: block; }
+
+.minigioco .mg-console-titolo {
+    width: 150px;
+    padding: 0 8px;
+    background: #ffffff;
+    color: #000000;
+    font-weight: 700;
+}
+
+.mg-console-corpo { background: rgba(36, 36, 36, 0.96); }
+
+.mg-console-storia {
+    max-height: min(300px, 30vh);
+    overflow-y: auto;
+    padding: 0 20px 0 26px;
+    overflow-wrap: anywhere;
+}
+
+.mg-console-storia:not(:empty) { padding-top: 12px; }
+
+.mg-console-riga {
+    display: flex;
+    gap: 1ch;
+    align-items: center;
+    height: 52px;
+    padding: 0 20px 0 26px;
+}
+
+.mg-console-riga input {
+    flex: 1;
+    border: 0;
+    outline: 0;
+    background: none;
+    color: #ffffff;
+    font: inherit;
+    caret-shape: block;
 }
 
 .mg-azione {

@@ -47,17 +47,18 @@ export function creaSuoni() {
     }
 
     // distanza in metri e lato (-1 sinistra, 1 destra): da lontano il suono è più debole e più cupo.
+    // portata: oltre quanti metri non si sente più. Per gli spari, che nel villaggio arrivano quasi interi.
     // da e durata, in secondi: per suonare solo una parte. fra: secondi di attesa prima di cominciare.
-    function suona(nome, { distanza = 0, lato = 0, volume: forza = 1, da = 0, durata, fra = 0 } = {}) {
+    function suona(nome, { distanza = 0, lato = 0, portata = 0, volume: forza = 1, da = 0, durata, fra = 0 } = {}) {
         if (!campioni[nome]) return;
         const sorgente = contesto.createBufferSource();
         sorgente.buffer = campioni[nome];
         sorgente.playbackRate.value = THREE.MathUtils.randFloat(0.97, 1.03);
         const volume = contesto.createGain();
-        volume.gain.value = forza / (1 + distanza / 12);
+        volume.gain.value = forza * (portata ? Math.max(1 - distanza / portata, 0) : 1 / (1 + distanza / 12));
         const filtro = contesto.createBiquadFilter();
         filtro.type = 'lowpass';
-        filtro.frequency.value = Math.max(18000 * Math.exp(-distanza / 18), 900);
+        filtro.frequency.value = Math.max(18000 * Math.exp(-distanza / (portata ? 60 : 18)), 900);
         const direzione = contesto.createStereoPanner();
         direzione.pan.value = THREE.MathUtils.clamp(lato, -0.9, 0.9);
         sorgente.connect(filtro).connect(volume).connect(direzione).connect(uscita);

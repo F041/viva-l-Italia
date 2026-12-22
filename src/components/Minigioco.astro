@@ -1,7 +1,7 @@
 ---
 // Minigioco (pagina /minigioco.html). I testi veri stanno in public/static/lang/{it,en}.json (chiavi minigame_*):
 // qui ci sono solo i segnaposto. Lo stato mostrato dipende da data-stato sul contenitore
-// (inizio, caricamento, gioco, pausa, sconfitta, vittoria), impostato da public/static/js/minigame.js.
+// (inizio, caricamento, gioco, console, pausa, sconfitta, vittoria), impostato da public/static/js/minigame.js.
 // Gli stili sono in public/static/css/_minigioco.css.
 ---
 
@@ -25,9 +25,11 @@
         <li><kbd>E</kbd> <span data-i18n-key="minigame_hud_controls_eliminate">Elimina alle spalle</span></li>
         <li><kbd>R</kbd> <span data-i18n-key="minigame_hud_controls_stun">Stordisci alle spalle</span></li>
         <li><kbd data-i18n-key="minigame_hud_key_hold">CLIC DESTRO + E</kbd> <span data-i18n-key="minigame_hud_controls_hold">Immobilizza alle spalle</span></li>
+        <li><kbd>\</kbd> <span data-i18n-key="minigame_hud_controls_console">Apri la console</span></li>
         <li><kbd>ESC</kbd> <span data-i18n-key="minigame_hud_controls_unlock">Pausa</span></li>
       </ul>
     </div>
+    <p class="mg-fps" id="minigioco-fps" hidden>FPS</p>
     <p class="mg-tempo" id="minigioco-tempo">00:00</p>
     <div class="mg-obiettivi">
       <p class="mg-obiettivi-titolo" data-i18n-key="minigame_hud_objectives">OBIETTIVI</p>
@@ -60,6 +62,19 @@
       <p class="mg-allerta-sospetto" data-i18n-key="minigame_hud_suspicion">TI STANNO NOTANDO</p>
       <p class="mg-allerta-scoperto" data-i18n-key="minigame_hud_detected">SCOPERTO</p>
     </div>
+  </div>
+
+  <!-- Console come nel gioco (public/static/js/console.js). I comandi sono parole fisse, non si traducono -->
+  <div class="mg-console">
+    <p class="mg-console-titolo">Console</p>
+    <div class="mg-console-corpo">
+      <div class="mg-console-storia" aria-live="polite"></div>
+      <label class="mg-console-riga">&gt; <input type="text" aria-label="Console" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="80" /></label>
+    </div>
+    <p data-testo="elenco" data-i18n-key="minigame_console_list" hidden>--- LISTA COMANDI ---</p>
+    <p data-testo="ignoto" data-i18n-key="minigame_console_unknown" hidden>Comando ignoto:</p>
+    <p data-testo="fps-si" data-i18n-key="minigame_console_fps_on" hidden>FPS: Visibile</p>
+    <p data-testo="fps-no" data-i18n-key="minigame_console_fps_off" hidden>FPS: Nascosto</p>
   </div>
 
   <div class="mg-schermo mg-schermo-inizio">

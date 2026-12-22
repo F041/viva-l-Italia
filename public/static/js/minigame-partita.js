@@ -4,9 +4,10 @@ import { caricaSoldato } from './soldato.js';
 import { creaPercorsi } from './percorsi.js';
 import { createPiedmontScene } from './scene.js';
 import { caricaCase } from './casa.js';
-import { creaCielo, ORIZZONTE } from './cielo.js';
+import { creaCielo, caricaCielo, ORIZZONTE } from './cielo.js';
 import { creaSuoni } from './suoni.js';
-import { COLPO, creaArmi } from './weapon.js';
+import { ARMI, COLPO, creaArmi } from './weapon.js';
+import { apreConsole, creaConsole, creaContatore } from './console.js';
 
 // Velocità in metri al secondo: la partita va uguale a 60, 120 o 144 fotogrammi al secondo.
 const VELOCITA = 5;
@@ -40,7 +41,7 @@ const VELOCITA_AFFONDO = 7;
 const PORTATA_GRIDO = 20;
 
 const PARTENZA = new THREE.Vector3(0, 1, 40);
-const DIREZIONE_LUNA = new THREE.Vector3(20, 21, 11).normalize();
+const DIREZIONE_LUNA = new THREE.Vector3(20, 20.29, 11).normalize(); // alta 41,6°, come quella vera (cielo.js)
 
 // Macchia di luce sfumata, per vampate e polvere.
 function creaSfumatura() {
@@ -62,7 +63,7 @@ export async function avviaPartita({ radice, canvas, catturaMouse }) {
     camera.rotation.order = 'YXZ';
     const suoni = creaSuoni();
     const armi = creaArmi(camera, suoni.suona);
-    await Promise.all([armi.carica(), suoni.carica(), caricaCase(), caricaSoldato()]);
+    const [immaginiCielo] = await Promise.all([caricaCielo(), armi.carica(), suoni.carica(), caricaCase(), caricaSoldato()]);
 
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -73,7 +74,8 @@ export async function avviaPartita({ radice, canvas, catturaMouse }) {
 
     const scene = new THREE.Scene();
     scene.fog = new THREE.FogExp2(ORIZZONTE, 0.018);
-    creaCielo(scene, DIREZIONE_LUNA);
+    const cielo = creaCielo(DIREZIONE_LUNA, immaginiCielo);
+    scene.add(cielo);
     // La camera sta nella scena perché vi sono attaccate le armi in prima persona.
     scene.add(camera);
 
@@ -146,6 +148,7 @@ export async function avviaPartita({ radice, canvas, catturaMouse }) {
         segna('stato', 'gioco');
         ridimensiona();
         ultimoIstante = performance.now();
+        contatore.riparti();
         const questa = ++partita;
         requestAnimationFrame((istante) => fotogramma(istante, questa));
     }
@@ -176,6 +179,7 @@ export async function avviaPartita({ radice, canvas, catturaMouse }) {
         tasti.add(e.code);
         if (e.code === 'Tab') { e.preventDefault(); segna('promemoria', 'si'); }
         if (e.repeat || fine || gesto) return;
+        if (apreConsole(e)) { e.preventDefault(); apri(); return; }
         if (ostaggio && DECISIONI[e.code]) { DECISIONI[e.code](); return; }
         if (e.code === 'KeyC') giocatore.accovacciato = !giocatore.accovacciato;
         if (e.code === 'KeyE') agisci('eliminata');
@@ -213,6 +217,19 @@ export async function avviaPartita({ radice, canvas, catturaMouse }) {
     document.addEventListener('pointerlockchange', () => {
         if (document.pointerLockElement !== canvas && inGioco()) { radice.dataset.stato = 'pausa'; suoni.sospendi(); }
     });
+    // --- Console: ferma la partita finché non si richiude ---
+    const contatore = creaContatore(document.getElementById('minigioco-fps'));
+    const terminale = creaConsole(radice, {
+        'perfoverlay.drawfps': () => terminale.testo(contatore.alterna() ? 'fps-si' : 'fps-no'),
+        quit: () => radice.querySelector('.mg-schermo-pausa a').click()
+    }, () => { catturaMouse(); gioca(); });
+    function apri() {
+        radice.dataset.stato = 'console';
+        suoni.sospendi();
+        document.exitPointerLock?.();
+        terminale.apri();
+    }
+
     document.getElementById('minigioco-riprendi').addEventListener('click', () => { catturaMouse(); gioca(); });
     radice.querySelectorAll('.mg-ricomincia').forEach((p) => p.addEventListener('click', () => { catturaMouse(); ricomincia(); }));
 
@@ -303,9 +320,10 @@ export async function avviaPartita({ radice, canvas, catturaMouse }) {
         let colpita = null;
         for (const guardia of guardie) {
             const esito = guardia.colpitaDa(tiro);
-            if (esito && esito.distanza < fermo) { fermo = esito.distanza; colpita = { guardia, mortale: esito.mortale }; }
+            if (esito && esito.distanza < fermo) { fermo = esito.distanza; colpita = { guardia, testa: esito.testa }; }
         }
-        if (colpita) ferisci(colpita.guardia, colpita.mortale ? colpita.guardia.salute : colpo.danno);
+        // Come nel gioco il danno resta pieno fino alla portata dell'arma e si annulla al doppio; alla testa si muore sempre.
+        if (colpita) ferisci(colpita.guardia, colpita.testa ? colpita.guardia.salute : colpo.danno * THREE.MathUtils.clamp(2 - fermo / colpo.portata, 0, 1));
         if (fermo < 100) {
             polvere.eta = 0;
             tiro.at(Math.max(fermo - 0.1, 0.1), polvere.sprite.position);
@@ -349,7 +367,7 @@ export async function avviaPartita({ radice, canvas, catturaMouse }) {
         guardia.volata(volataGuardia);
         accendi(vampate[1], volataGuardia, 1.1);
         const dove = provenienza(volataGuardia), { distanza } = dove;
-        suoni.suona('carcano-sparo', dove);
+        suoni.suona('carcano-sparo', { ...dove, volume: ARMI.carcano.volume, portata: ARMI.carcano.rumore });
         suoni.suona('carcano-otturatore', { ...dove, volume: 0.6, fra: 0.42 });
         // Da lontano, accovacciati o in movimento si è più difficili da colpire.
         const precisione = THREE.MathUtils.clamp(0.95 - distanza / 40, 0.25, 0.9) * (giocatore.accovacciato ? 0.7 : 1) * (giocatore.inMoto ? 0.7 : 1);
@@ -443,7 +461,7 @@ export async function avviaPartita({ radice, canvas, catturaMouse }) {
     }
 
     function mira(dt) {
-        armi.aggiorna(dt, { bobbing: giocatore.passo, andatura: giocatore.andatura, vuoleMirare: vuoleMirare && !fine && !gesto, girata: giocatore.girata, lato: giocatore.lato });
+        armi.aggiorna(dt, { bobbing: giocatore.passo, andatura: giocatore.andatura, vuoleMirare: vuoleMirare && !fine && !gesto, girata: giocatore.girata });
         const campo = THREE.MathUtils.lerp(CAMPO_VISIVO, armi.fov, armi.mira);
         if (Math.abs(campo - camera.fov) > 0.01) {
             camera.fov = campo;
@@ -602,7 +620,9 @@ export async function avviaPartita({ radice, canvas, catturaMouse }) {
         const avviso = quale();
         avvisi.forEach((voce) => { const nascosto = voce.dataset.avviso !== avviso; if (voce.hidden !== nascosto) voce.hidden = nascosto; });
 
+        cielo.position.copy(camera.position);
         renderer.render(scene, camera);
+        contatore.conta(istante);
 
         if (fine && (fine.fra -= dt) <= 0) { concludi(fine.stato); return; }
         requestAnimationFrame((prossimo) => fotogramma(prossimo, questa));

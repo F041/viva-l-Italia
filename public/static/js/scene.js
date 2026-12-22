@@ -12,7 +12,7 @@ const sotto = (lato, x, altro) => ({ lato, tipo: 'finestra', x, ...altro });
 const CASE = [
     // Cascina: abitazione a due piani con la stalla addossata
     {
-        x: -7.75, z: 18, larga: 8.5, fonda: 7, alta: 5.5, tinta: 0xffe2c8, camino: { x: -2.6, z: -1.2 },
+        x: -7.75, z: 18, larga: 8.5, fonda: 7, alta: 5.5, tinta: 0xf0c890, velo: 0xffe6c4, usura: 0.55, umido: 1.3, camino: { x: -2.6, z: -1.2 },
         aperture: [
             { lato: 'sud', tipo: 'porta', x: 0 }, sotto('sud', -2.6), sotto('sud', 2.6, { chiusa: true }),
             sopra('sud', -2.6), sopra('sud', 0, { accostata: true }), sopra('sud', 2.6),
@@ -21,12 +21,12 @@ const CASE = [
         ],
     },
     {
-        x: -0.75, z: 18.2, larga: 5.5, fonda: 6.4, alta: 3.9, tinta: 0xe8cdb8, unita: ['ovest'],
+        x: -0.75, z: 18.2, larga: 5.5, fonda: 6.4, alta: 3.9, tinta: 0xc9b9a4, velo: 0xa89c8c, usura: 0.95, umido: 1.7, unita: ['ovest'],
         aperture: [{ lato: 'sud', tipo: 'portone', x: 0.2 }, { lato: 'est', tipo: 'fienile', x: 0, y: 3.5 }, sotto('nord', 0, { chiusa: true })],
     },
     // Casa lunga a ovest, con la facciata sul cortile
     {
-        x: -15, z: -10, larga: 12, fonda: 8, alta: 5.5, giro: 1, tinta: 0xf2d3bf, camino: { x: 3.2, z: 1.3 },
+        x: -15, z: -10, larga: 12, fonda: 8, alta: 5.5, giro: 1, tinta: 0xe2a994, velo: 0xf3d2c0, usura: 0.7, umido: 1.1, camino: { x: 3.2, z: 1.3 },
         aperture: [
             { lato: 'sud', tipo: 'porta', x: -1.4 }, sotto('sud', -4), sotto('sud', 1.4, { chiusa: true }), sotto('sud', 4),
             sopra('sud', -4, { accostata: true }), sopra('sud', -1.4), sopra('sud', 1.4), sopra('sud', 4, { accostata: true }),
@@ -36,7 +36,7 @@ const CASE = [
     },
     // Casa a nord-est
     {
-        x: 10, z: -15, larga: 10, fonda: 8, alta: 5.5, tinta: 0xffeedd, camino: { x: 2.8, z: -1.4 },
+        x: 10, z: -15, larga: 10, fonda: 8, alta: 5.5, tinta: 0xfff0dc, velo: 0xd9d2c0, usura: 0.25, umido: 0.8, camino: { x: 2.8, z: -1.4 },
         aperture: [
             { lato: 'sud', tipo: 'porta', x: 1.2 }, sotto('sud', -3, { chiusa: true }), sotto('sud', 3.6),
             sopra('sud', -3), sopra('sud', 0.3, { accostata: true }), sopra('sud', 3.6),

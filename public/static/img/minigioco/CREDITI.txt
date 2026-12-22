@@ -1,0 +1,13 @@
+Immagini del minigioco
+======================
+
+luna.webp
+  Mappa della Luna: NASA's Scientific Visualization Studio, CGI Moon Kit, dati Lunar Reconnaissance Orbiter
+  (https://svs.gsfc.nasa.gov/4720). La NASA non approva né sponsorizza questo progetto.
+  Modifiche: proiettata, inclinata e illuminata come il 15 settembre 1943 alle 2:15 a 45,34° N 8,04° E.
+
+../../data/stelle.dat
+  Stelle: Yale Bright Star Catalogue, 5a edizione (http://tdc-www.harvard.edu/catalogs/bsc5.html).
+  Luna e pianeti: NASA/JPL Horizons (https://ssd.jpl.nasa.gov/horizons/).
+
+Le texture delle case hanno i loro crediti in casa/CREDITI.txt.

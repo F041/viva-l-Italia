@@ -2,8 +2,9 @@ Modelli del minigioco
 =====================
 
 carcano-m91-lowpoly.glb
-  Carcano Mod. 91 di Filippo Fondoni (https://www.youtube.com/@FilippoFondoni), realizzato per Viva l'Italia.
-  Tutti i diritti riservati.
+  Carcano Mod. 91: modello 3D e texture di Filippo Fondoni (https://www.youtube.com/@FilippoFondoni), realizzati
+  per Viva l'Italia. © Filippo Fondoni, tutti i diritti riservati: non si può riusare senza il suo permesso.
+  Modifiche di Viva l'Italia: texture riviste, geometria e texture ridotte.
 
 nagant-m1895-lowpoly.glb
   "Nagant M1895 Revolver" (https://skfb.ly/6QXzZ) di Mateusz Woliński,
@@ -16,10 +17,7 @@ milite-brigata-nera.glb
   Divisa, copricapo, scarponcini e mostrine: realizzati per Viva l'Italia. Tutti i diritti riservati.
   Modifiche: geometria e scheletro ridotti, texture riunite. I movimenti sono scritti in static/js/soldato.js.
 
-mani-partigiano.glb
-  Mani: UMA "Human 3.0", licenza MIT. Maniche: realizzate per Viva l'Italia. Tutti i diritti riservati.
-
-braccia-nagant.glb
+braccia-nagant.glb, braccia-carcano.glb
   Braccia e scheletro: UMA "Human 3.0", licenza MIT. Maniche e movimenti: realizzati per Viva l'Italia.
   Tutti i diritti riservati.
   Modifiche: geometria ridotta alle sole braccia, texture ridotte.

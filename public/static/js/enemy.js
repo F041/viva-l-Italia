@@ -98,11 +98,10 @@ export class Enemy {
         this.eventi.alAllarme(this);
     }
 
-    // Uno sparo a portata d'orecchio: da vicino è allarme, da lontano si va a controllare.
+    // Uno sparo a portata d'orecchio: si va a controllare da dove è partito. Come nel gioco, l'allarme scatta solo vedendo.
     sente(punto, raggio) {
-        const distanza = this.group.position.distanceTo(punto);
-        if (distanza > raggio) return;
-        if (distanza < raggio * 0.35 || this.stato === 'allarme') this.allarma(punto);
+        if (this.group.position.distanceTo(punto) > raggio) return;
+        if (this.stato === 'allarme') this.allarma(punto);
         else this.insospettisci(punto);
     }
 
@@ -292,16 +291,16 @@ export class Enemy {
         return this.soldato.fucile.localToWorld(dove.set(0, 0.01, -0.96));
     }
 
-    // Distanza a cui un colpo raggiunge la guardia, e se è mortale (testa e busto, non le gambe); null se la manca.
+    // Distanza a cui un colpo raggiunge la guardia, e se la prende alla testa; null se la manca.
     colpitaDa(raggio) {
         if (this.eliminated || !this.group.visible) return null;
         const { x, z } = this.group.position;
         const testa = raggio.intersectSphere(SFERA.set(this.soldato.ossa.testa.localToWorld(PUNTO.set(0, 0.07, 0.03)), 0.19), PUNTO);
-        if (testa) return { distanza: testa.distanceTo(raggio.origin), mortale: true };
+        if (testa) return { distanza: testa.distanceTo(raggio.origin), testa: true };
         SCATOLA.min.set(x - 0.3, 0, z - 0.3);
         SCATOLA.max.set(x + 0.3, this.stato === 'prigioniero' ? 1.1 : 1.58, z + 0.3);
         const corpo = raggio.intersectBox(SCATOLA, PUNTO);
-        return corpo && { distanza: corpo.distanceTo(raggio.origin), mortale: corpo.y > (this.stato === 'prigioniero' ? 0.4 : 0.85) };
+        return corpo && { distanza: corpo.distanceTo(raggio.origin), testa: false };
     }
 
     // Alle spalle, entro tot metri e non ancora in allarme.

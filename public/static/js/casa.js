@@ -57,19 +57,53 @@ function materialiComuni() {
 
 export const pietra = (tinta = 0xfff2e2) => opaco({ map: texture.pietra, normalMap: texture['pietra-rilievo'], normalScale: new THREE.Vector2(0.7, 0.7), color: tinta });
 
-// Intonaco: una seconda lettura molto ingrandita rompe la ripetizione, lo sporco sale da terra.
-function intonaco(tinta) {
+// Intonaco, diverso per ogni casa: velature di un secondo colore, colature sotto la gronda, umido che sale da terra,
+// rappezzi di malta grigia e, dove è caduto, la pietra sotto. usura va da 0 (rifatto da poco) a 1 (cadente).
+function intonaco({ tinta, velo = tinta, usura = 0.4, umido = 1.2 }, seme, alta) {
     const materiale = opaco({ map: texture.intonaco, color: tinta });
     materiale.onBeforeCompile = (shader) => {
+        Object.assign(shader.uniforms, {
+            sotto: { value: texture.pietra }, velo: { value: new THREE.Color(velo) }, muro: { value: new THREE.Vector4(usura, umido, seme, alta) }
+        });
         shader.vertexShader = shader.vertexShader
-            .replace('#include <common>', '#include <common>\nvarying float vQuota;')
-            .replace('#include <begin_vertex>', '#include <begin_vertex>\nvQuota = (modelMatrix * vec4(transformed, 1.0)).y;');
+            .replace('#include <common>', '#include <common>\nvarying vec2 vMetri;')
+            // Metri lungo la facciata, nello spazio della casa: il disegno continua anche sulle testate dei muri
+            .replace('#include <begin_vertex>', `#include <begin_vertex>
+                vMetri = abs(normal.x) > abs(normal.z) ? vec2(position.z + sign(normal.x) * 23.0, position.y) : vec2(position.x + sign(normal.z) * 11.0, position.y);`);
         shader.fragmentShader = shader.fragmentShader
-            .replace('#include <common>', '#include <common>\nvarying float vQuota;')
-            .replace('#include <map_fragment>', `#include <map_fragment>
-                float macchia = texture2D(map, vMapUv * 0.27 + 0.37).g;
-                diffuseColor.rgb *= mix(0.78, 1.1, smoothstep(0.25, 0.55, macchia));
-                diffuseColor.rgb *= mix(0.65, 1.0, smoothstep(0.5, 2.4, vQuota + macchia * 1.5));`);
+            .replace('#include <common>', `#include <common>
+                varying vec2 vMetri;
+                uniform sampler2D sotto;
+                uniform vec3 velo;
+                uniform vec4 muro; // usura, umido, seme, altezza della casa
+                float casoMuro(vec2 p) { return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5453); }
+                float chiazze(vec2 p) {
+                    vec2 i = floor(p), f = fract(p);
+                    f = f * f * (3.0 - 2.0 * f);
+                    return mix(mix(casoMuro(i), casoMuro(i + vec2(1, 0)), f.x), mix(casoMuro(i + vec2(0, 1)), casoMuro(i + vec2(1, 1)), f.x), f.y);
+                }`)
+            .replace('#include <map_fragment>', `
+                vec2 metri = vMetri + muro.z * vec2(17.3, 5.1);
+                vec3 grana = texture2D(map, metri / ${PASSO.intonaco.toFixed(1)}).rgb;
+                float larghe = chiazze(metri * 0.45) * 0.6 + chiazze(metri * 1.3) * 0.4;
+                float fini = chiazze(metri * 4.0) * 0.6 + chiazze(metri * 11.0) * 0.4;
+                vec3 colore = mix(diffuseColor.rgb, velo, smoothstep(0.3, 0.7, larghe)) * grana * mix(0.86, 1.1, fini);
+                // Colature: strisce verticali che partono dalla gronda
+                float striscia = chiazze(vec2(metri.x * 5.0, metri.y * 0.25)) * smoothstep(2.6, 0.0, muro.w - vMetri.y);
+                colore *= 1.0 - smoothstep(0.35, 0.9, striscia) * (0.25 + 0.45 * muro.x);
+                // Rappezzi di malta
+                float rappezzo = smoothstep(0.7, 0.74, chiazze(metri * 0.6 + 31.0) * 0.8 + fini * 0.2) * muro.x;
+                colore = mix(colore, vec3(0.3, 0.26, 0.21) * grana.g * 1.6, rappezzo * 0.7);
+                // Umido e sporco dal basso
+                float bagnato = smoothstep(muro.y + 0.9, 0.3, vMetri.y - (larghe - 0.5) * 1.6);
+                colore *= mix(vec3(1.0), vec3(0.55, 0.56, 0.52), bagnato);
+                // Intonaco caduto: più facile in basso e dove è bagnato; il bordo fa un filo d'ombra
+                float tenuta = larghe * 0.65 + fini * 0.35 - bagnato * 0.12 * muro.x;
+                float soglia = mix(0.05, 0.37, muro.x);
+                float caduto = smoothstep(soglia, soglia - 0.02, tenuta);
+                colore *= 1.0 - 0.45 * smoothstep(soglia + 0.045, soglia, tenuta);
+                colore = mix(colore, texture2D(sotto, metri / ${PASSO.pietra.toFixed(1)}).rgb * vec3(0.95, 0.88, 0.78), caduto);
+                diffuseColor.rgb = colore;`);
     };
     return materiale;
 }
@@ -121,9 +155,10 @@ function sagoma(larga, alta, colmo, aperture) {
 /**
  * Crea una casa e la aggiunge alla scena.
  * aperture: { lato: 'sud'|'nord'|'est'|'ovest', tipo, x, y, chiusa, accostata, lume } con x dal centro della facciata vista da fuori.
+ * tinta, velo, usura, umido: vedi intonaco().
  * unita: lati ('est', 'ovest') appoggiati a un'altra casa, dove il tetto non sporge.
  */
-export function creaCasa(scene, ostacoli, coperture, { x, z, larga, fonda, alta, giro = 0, tinta = 0xffffff, muri = 'intonaco', aperture = [], camino = null, unita = [] }) {
+export function creaCasa(scene, ostacoli, coperture, { x, z, larga, fonda, alta, giro = 0, tinta = 0xffffff, velo, usura, umido, muri = 'intonaco', aperture = [], camino = null, unita = [] }) {
     const pezzi = {};
     const metti = (materiale, geometria, ...mosse) => {
         const g = geometria.index ? geometria.toNonIndexed() : geometria;
@@ -203,7 +238,7 @@ export function creaCasa(scene, ostacoli, coperture, { x, z, larga, fonda, alta,
     }
 
     // --- Mesh, una per materiale ---
-    const materiali = { ...materialiComuni(), intonaco: intonaco(tinta), ...(muri === 'pietra' && { pietra: pietra(tinta) }) };
+    const materiali = { ...materialiComuni(), intonaco: intonaco({ tinta, velo, usura, umido }, x - z, alta), ...(muri === 'pietra' && { pietra: pietra(tinta) }) };
     const casa = new THREE.Group();
     for (const [nome, geometrie] of Object.entries(pezzi)) {
         const mesh = new THREE.Mesh(mergeGeometries(geometrie), materiali[nome]);
