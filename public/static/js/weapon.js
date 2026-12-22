@@ -38,7 +38,7 @@ export const ARMI = {
         braccia: '/static/models/braccia-carcano.glb',
         // Il calcio scorre accanto alla camera restando oltre il piano vicino (0,1 m): nessun taglio a vista.
         posa: { posizione: [0.1, -0.089, -0.376], rotazione: [0, 0, 0] },
-        mira: { posizione: [0, -0.0538, -0.35], rotazione: [0.57, 0, 0], fov: 20 },
+        mira: { posizione: [0, -0.0502, -0.35], rotazione: [0.4, 0, 0], fov: 20 },
         volata: [0, 0.01, -0.96],
         danno: 100,
         portata: 1000,
