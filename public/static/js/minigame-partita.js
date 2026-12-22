@@ -40,6 +40,9 @@ const VELOCITA_AFFONDO = 7;
 // Chi scopre il giocatore avvisa le guardie entro questa distanza, in metri.
 const PORTATA_GRIDO = 20;
 
+// Gli occhi di chi è colpito: istante in secondi e quanto sono aperti. Cedono, si riaprono a fatica, si chiudono.
+const OCCHI = [[0, 1], [0.3, 0.92], [0.75, 0.34], [1.05, 0.6], [1.65, 0.13], [2, 0.3], [2.8, 0], [3.05, 0]];
+
 const PARTENZA = new THREE.Vector3(0, 1, 40);
 const DIREZIONE_LUNA = new THREE.Vector3(20, 20.29, 11).normalize(); // alta 41,6°, come quella vera (cielo.js)
 
@@ -137,6 +140,7 @@ export async function avviaPartita({ radice, canvas, catturaMouse }) {
         scrivi(testoEliminazioni, '0');
         segna('allerta', 'calma');
         segna('ferito', 'no');
+        radice.style.removeProperty('--occhi');
         gioca();
     }
 
@@ -376,7 +380,7 @@ export async function avviaPartita({ radice, canvas, catturaMouse }) {
         segna('ferito', 'si');
         giocatore.scossa.alto += 0.06;
         giocatore.scossa.rollio += dove.lato > 0 ? 0.07 : -0.07;
-        fine = { stato: 'sconfitta', fra: 1.6 };
+        fine = { stato: 'sconfitta', fra: OCCHI.at(-1)[0] };
     }
 
     // --- Movimento: un asse alla volta, così lungo i muri si scivola invece di bloccarsi ---
@@ -454,8 +458,11 @@ export async function avviaPartita({ radice, canvas, catturaMouse }) {
         camera.rotation.set(giocatore.inclinazione + scossa.alto, giocatore.rotation + scossa.lato, giocatore.piega + scossa.rollio);
     }
 
-    // Colpito a morte: la visuale cade a terra mentre lo schermo si chiude.
+    // Colpito a morte: la visuale cade a terra e gli occhi si chiudono.
     function crolla(dt) {
+        const t = OCCHI.at(-1)[0] - fine.fra, dopo = Math.max(OCCHI.findIndex(([istante]) => istante > t), 1);
+        const [[t0, a0], [t1, a1]] = [OCCHI[dopo - 1], OCCHI[dopo]];
+        radice.style.setProperty('--occhi', THREE.MathUtils.lerp(a0, a1, THREE.MathUtils.smoothstep(t, t0, t1)).toFixed(3));
         camera.position.y = THREE.MathUtils.damp(camera.position.y, 0.25, 4, dt);
         camera.rotation.z = THREE.MathUtils.damp(camera.rotation.z, 0.9, 3, dt);
     }

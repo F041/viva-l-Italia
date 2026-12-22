@@ -113,6 +113,24 @@ html:has(.minigioco:not([data-stato='inizio'])) { overflow: hidden; }
 
 .minigioco[data-ferito='si'] .mg-ferite { opacity: 1; }
 
+/* Le palpebre: --occhi va da 1 (aperti) a 0 (chiusi) e lo muove minigame-partita.js.
+   Il buio scende da sopra e sale da sotto, curvo come una palpebra. */
+.mg-palpebre {
+    position: absolute;
+    inset: 0;
+    display: none;
+    pointer-events: none;
+    background: radial-gradient(ellipse calc(82% + var(--occhi, 1) * 60%) calc(var(--occhi, 1) * 115%) at 50% 52%, transparent 50%, rgba(0, 0, 0, 0.75) 76%, #000000 100%);
+}
+
+.minigioco[data-ferito='si'] .mg-palpebre { display: block; }
+.minigioco[data-ferito='si'] canvas { filter: blur(calc((1 - var(--occhi, 1)) * 0.45cqw)); }
+
+.minigioco[data-ferito='si'] .mg-hud {
+    opacity: 0;
+    transition: opacity 0.5s ease;
+}
+
 .mg-tempo {
     top: 2cqw;
     left: 50%;
@@ -291,6 +309,13 @@ html:has(.minigioco:not([data-stato='inizio'])) { overflow: hidden; }
 .minigioco[data-stato='pausa'] .mg-schermo-pausa,
 .minigioco[data-stato='sconfitta'] .mg-schermo-sconfitta,
 .minigioco[data-stato='vittoria'] .mg-schermo-vittoria { display: flex; }
+
+/* Dopo il buio le parole arrivano piano */
+.mg-schermo-sconfitta > * { animation: mg-riaffiora 1.2s ease both; }
+
+@keyframes mg-riaffiora {
+    from { opacity: 0; }
+}
 
 .mg-schermo-pausa { background-color: rgba(0, 0, 0, 0.7); }
 

@@ -14,6 +14,11 @@ prato.webp                         forrest_ground_01
 sentiero.webp                      rocky_trail
 corteccia.webp                     bark_brown_02
 
+Da ambientCG (https://ambientcg.com), licenza CC0 1.0 (pubblico dominio):
+
+rametti.webp                       LeafSet014, LeafSet016, LeafSet023, LeafSet024
+                                   (foglie singole ricomposte in rametti di castagno, rovere, gelso e nocciolo)
+
 Modifiche: ridotte, colori attenuati, convertite in WebP.
 
 finestra.webp, lume.webp, persiana.webp: infissi di Viva l'Italia, ripresi dal gioco. Tutti i diritti riservati.

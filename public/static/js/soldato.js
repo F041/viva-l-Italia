@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { Caduta } from './caduta.js';
 
 // Il milite di guardia: modello del gioco alleggerito (static/models/CREDITI.txt) mosso qui, senza animazioni registrate.
 // I piedi seguono il terreno e le mani il fucile: braccia e gambe si piegano di conseguenza.
@@ -30,8 +31,6 @@ const A_TERRA = { posizione: V(-0.62, 0.05, 0.25), canna: V(0.35, 0, 1), alto: V
 // Otturatore manovrato dopo lo sparo, in secondi: la destra va al pomello, alza, tira, spinge, abbassa.
 const MANOVRA = { va: [0.3, 0.45], su: [0.45, 0.55], indietro: [0.58, 0.72], avanti: [0.85, 1], giu: [1, 1.1], torna: [1.12, 1.3], pomello: V(0.02, 0.055, -0.075) };
 const TEMPO_POSA = 0.35; // da una posa all'altra, in secondi
-const TEMPO_CADUTA = 0.85;
-const SPESSORE = { avanti: 0.15, indietro: 0.16 }; // quanto il busto resta sollevato da terra
 
 let modello = null;
 
@@ -183,11 +182,20 @@ export class Soldato {
 
     rincula() { this.rinculo = 1; this.daSparo = 0; }
 
-    // verso: 1 cade in avanti, -1 all'indietro.
-    cadi(verso) { this.caduta ??= { verso, t: 0 }; }
+    // spinta: verso in cui il colpo lo butta. Il fucile gli scivola via, tranne quello sulla schiena di chi cade in avanti.
+    cadi(spinta, ostacoli) {
+        this.radice.updateWorldMatrix(true, false);
+        const inAvanti = V(0, 0, 1).transformDirection(this.radice.matrixWorld).dot(spinta) > 0.3;
+        this.caduta ??= new Caduta(this, spinta, ostacoli, !this.lasciato && (this.posa.mani > 0 || !inAvanti));
+    }
 
     // velocita in metri al secondo; sguardo: di quanto gira la testa, in radianti.
     aggiorna(dt, velocita, sguardo = 0) {
+        if (this.caduta) {
+            if (this.lasciato) this.posaFucile(dt);
+            this.caduta.avanza(dt);
+            return;
+        }
         const { ossa, riposo, posa } = this;
         this.tempo += dt;
         this.tempoPosa = Math.min(this.tempoPosa + dt, TEMPO_POSA);
@@ -204,8 +212,7 @@ export class Soldato {
         this.nuca = damp(this.nuca, posa.nuca ?? 0, 5, dt);
         this.ginocchio = damp(this.ginocchio, posa.ginocchio ?? 0, 4.5, dt);
 
-        const crollo = this.crolla(dt);
-        const passo = this.andatura * (1 - crollo);
+        const passo = this.andatura;
         const corsa = smoothstep(this.velocita, 1.8, 3);
         const falcata = lerp(0.55 + this.velocita * 0.62, 0.7 + this.velocita * 0.5, corsa);
         this.fase += velocita * dt / falcata * Math.PI * 2;
@@ -215,24 +222,24 @@ export class Soldato {
         // Bacino: scende quanto basta alle gambe per arrivare avanti e indietro.
         const appoggio = lerp(0.62, 0.42, corsa);
         const molleggio = Math.cos(2 * (this.fase - appoggio * Math.PI)) * lerp(0.016, -0.03, corsa);
-        const inGinocchio = this.ginocchio * (1 - crollo);
-        const giu = this.bassa + inGinocchio * (riposo.bacino.y - riposo.piede_sx.y - this.gambe.sx.lunghezze[0]) + passo * (lerp(0.035, 0.07, corsa) - molleggio) + Math.sin(Math.min(crollo * 1.4, 1) * Math.PI) * 0.3 + crollo * 0.04;
+        const inGinocchio = this.ginocchio;
+        const giu = this.bassa + inGinocchio * (riposo.bacino.y - riposo.piede_sx.y - this.gambe.sx.lunghezze[0]) + passo * (lerp(0.035, 0.07, corsa) - molleggio);
         ossa.bacino.position.set(Math.sin(this.fase) * 0.018 * passo, riposo.bacino.y - giu, riposo.bacino.z);
         ossa.bacino.rotation.set(0, (-0.11 * onda) * passo + this.torsione * 0.35, 0);
 
         // Busto: contrasta il bacino, respira, porta il fucile. Testa: guarda avanti.
         const respiro = Math.sin(this.tempo * 1.7) * 0.012;
         const inclina = this.piegato + passo * lerp(0.02, 0.12, corsa) + this.rinculo * -0.05;
-        ossa.vita.rotation.set(inclina * 0.6 + crollo * 0.12, 0.13 * onda * passo + this.torsione * 0.3, 0);
+        ossa.vita.rotation.set(inclina * 0.6, 0.13 * onda * passo + this.torsione * 0.3, 0);
         ossa.torace.rotation.set(inclina * 0.4 + respiro, 0.07 * onda * passo + this.torsione * 0.35, 0);
         ossa.collo.rotation.set(-inclina * 0.4, -this.torsione * 0.45 - 0.04 * onda * passo + this.sguardo * 0.4, 0);
         // In mira la guancia scende sul calcio.
         const guancia = posa === POSE.allarme ? k : 0;
-        ossa.testa.rotation.set(-inclina * 0.5 + guancia * 0.1 - crollo * 0.1, -this.torsione * 0.5 - 0.05 * onda * passo + this.sguardo * 0.6 + crollo * 0.9, -guancia * 0.2);
+        ossa.testa.rotation.set(-inclina * 0.5 + guancia * 0.1, -this.torsione * 0.5 - 0.05 * onda * passo + this.sguardo * 0.6, -guancia * 0.2);
 
-        this.portaFucile(k, crollo, dt);
-        this.muoviBraccia(k, onda, passo, corsa, crollo);
-        this.muoviGambe(passo, corsa, falcata, appoggio, crollo, inGinocchio);
+        this.portaFucile(k, dt);
+        this.muoviBraccia(k, onda, passo, corsa);
+        this.muoviGambe(passo, corsa, falcata, appoggio, inGinocchio);
     }
 
     // Da posizioni rispetto ai piedi a posizioni nello spazio del torace, tolte torsione e inclinazione della posa.
@@ -241,23 +248,14 @@ export class Soldato {
         return v.sub(torace).applyQuaternion(Q3.setFromEuler(E.set(posa.piega, posa.torsione, 0, 'YXZ')).invert());
     }
 
-    portaFucile(k, crollo, dt) {
-        const { fucile, posa, partenza, caduta, lasciato } = this;
+    portaFucile(k, dt) {
+        const { fucile, posa, partenza } = this;
         const m = this.daSparo, tra = ([da, a]) => smoothstep(m, da, a);
         this.alPomello = tra(MANOVRA.va) - tra(MANOVRA.torna);
         this.arretrato = (tra(MANOVRA.indietro) - tra(MANOVRA.avanti)) * 0.085;
         this.otturatore.position.z = this.chiuso + this.arretrato;
         this.otturatore.rotation.z = (tra(MANOVRA.su) - tra(MANOVRA.giu)) * 1.3;
-        if (lasciato?.abbandonato) return;
-        if (lasciato) {
-            lasciato.t = Math.min(lasciato.t + dt / A_TERRA.tempo, 1);
-            const t = lasciato.t;
-            fucile.position.lerpVectors(lasciato.posizione, A_TERRA.posizione, t);
-            fucile.position.y = lerp(lasciato.posizione.y, A_TERRA.posizione.y, t * t);
-            fucile.quaternion.slerpQuaternions(lasciato.rotazione, A_TERRA.rotazione, t);
-            this.peso = 0;
-            return;
-        }
+        if (this.lasciato) { this.posaFucile(dt); return; }
         this.nelTorace(fucile.position.copy(posa.posizione), posa);
         fucile.quaternion.copy(Q3).multiply(posa.rotazione);
         if (this.rinculo > 0.001) fucile.position.addScaledVector(B.set(0, 0.15, 1).applyQuaternion(fucile.quaternion), this.rinculo * 0.05);
@@ -266,17 +264,21 @@ export class Soldato {
             fucile.quaternion.slerpQuaternions(partenza.rotazione, fucile.quaternion.clone(), k);
         }
         this.peso = lerp(this.peso, posa.mani, k);
-        // Chi cade con il fucile in mano lo lascia a terra accanto a sé.
-        if (crollo > 0 && posa.mani) {
-            const steso = terna(Q1, A.set(-0.12, -1, 0), B.set(1, 0, 0));
-            fucile.position.lerp(C.set(-0.52, -0.25, caduta.verso * 0.1), crollo);
-            fucile.quaternion.slerp(steso, crollo);
-            this.peso *= 1 - smoothstep(crollo, 0.1, 0.5);
-        }
         fucile.updateMatrix();
     }
 
-    muoviBraccia(k, onda, passo, corsa, crollo) {
+    // Il fucile lasciato va a terra accanto ai piedi.
+    posaFucile(dt) {
+        const { fucile, lasciato } = this;
+        if (lasciato.abbandonato) return;
+        const t = lasciato.t = Math.min(lasciato.t + dt / A_TERRA.tempo, 1);
+        fucile.position.lerpVectors(lasciato.posizione, A_TERRA.posizione, t);
+        fucile.position.y = lerp(lasciato.posizione.y, A_TERRA.posizione.y, t * t);
+        fucile.quaternion.slerpQuaternions(lasciato.rotazione, A_TERRA.rotazione, t);
+        this.peso = 0;
+    }
+
+    muoviBraccia(k, onda, passo, corsa) {
         const { riposo } = this;
         for (const [lato, segno] of [['sx', 1], ['dx', -1]]) {
             const braccio = this.braccia[lato], presa = PRESE[lato], mano = this.mani[lato];
@@ -288,8 +290,7 @@ export class Soldato {
             A.set(segno * 0.14, -Math.cos(a), Math.sin(a)).normalize().multiplyScalar(l1);
             B.set(segno * 0.02, -Math.cos(b), Math.sin(b)).normalize().multiplyScalar(l2);
             const libera = A.add(B).add(spalla);
-            if (crollo > 0) libera.lerp(B.set(segno * (segno > 0 ? 0.42 : 0.36), segno > 0 ? 0.5 : -0.12, this.caduta.verso * 0.08), crollo);
-            const su = this.alzate * (1 - crollo);
+            const su = this.alzate;
             if (su > 0.001) {
                 const { testa, torace } = riposo;
                 B.set(spalla.x + segno * 0.2, spalla.y + 0.37, 0.08);
@@ -302,7 +303,7 @@ export class Soldato {
                 C.z += this.arretrato;
             }
             mano.copy(libera).lerp(C.applyMatrix4(this.fucile.matrix), posaPiena(this.peso));
-            if (k < 1 && !crollo) mano.lerpVectors(this.partenza.mani[lato], C.copy(mano), k);
+            if (k < 1) mano.lerpVectors(this.partenza.mani[lato], C.copy(mano), k);
             const polo = POLO.copy(this.peso > 0.5 ? presa.gomito : DIETRO).lerp(D.set(segno, -0.25, -0.1), su);
             piega(braccio, mano, polo);
             Q3.copy(this.fucile.quaternion).multiply(presa.rotazione);
@@ -310,7 +311,7 @@ export class Soldato {
         }
     }
 
-    muoviGambe(passo, corsa, falcata, appoggio, crollo, inGinocchio) {
+    muoviGambe(passo, corsa, falcata, appoggio, inGinocchio) {
         const { bacino } = this.ossa;
         const inversa = bacino.quaternion.clone().invert();
         const ampiezza = falcata * appoggio / 2;
@@ -318,7 +319,8 @@ export class Soldato {
             const gamba = this.gambe[lato], caviglia = this.riposo[`piede_${lato}`].y;
             // Fermo: piedi larghi come il bacino; con il fucile spianato il sinistro sta più avanti.
             const guardia = this.torsione * -0.24 * segno;
-            let x = segno * lerp(0.12, 0.085, passo), y = 0, z = guardia * (1 - passo), punta = 0, fuori = segno * 0.16 + this.torsione * 0.35 * (1 - passo);
+            const x = segno * lerp(0.12, 0.085, passo), fuori = segno * 0.16 + this.torsione * 0.35 * (1 - passo);
+            let y = 0, z = guardia * (1 - passo), punta = 0;
             const u = (this.fase / (Math.PI * 2) + (segno > 0 ? 0 : 0.5)) % 1;
             if (passo > 0.001) {
                 let avanti, su, inclinato;
@@ -344,30 +346,11 @@ export class Soldato {
                 y += Math.sin(inGinocchio * Math.PI) * 0.05 + inGinocchio * 0.03;
                 punta = lerp(punta, 1.25, inGinocchio);
             }
-            if (crollo > 0) {
-                x += segno * 0.06 * crollo;
-                y += crollo * (segno > 0 ? 0.1 : 0.02);
-                z += crollo * (this.caduta.verso > 0 ? 0.05 : -0.04);
-                punta = lerp(punta, this.caduta.verso > 0 ? 1.15 : 0.35, crollo);
-                fuori += segno * 0.3 * crollo;
-            }
             const meta = A.set(x, caviglia + y, z + this.riposo.bacino.z).sub(bacino.position).applyQuaternion(inversa).clone();
             piega(gamba, meta, GINOCCHIO);
             Q3.setFromAxisAngle(B.set(0, 1, 0), fuori).multiply(Q1.setFromAxisAngle(ASSE_X, punta));
             gamba.ossa[2].quaternion.copy(Q2).invert().multiply(Q3.premultiply(inversa));
         }
-    }
-
-    // Avanza la caduta: ritorna quanto il corpo è a terra, da 0 a 1.
-    crolla(dt) {
-        if (!this.caduta) return 0;
-        const { caduta, radice } = this;
-        caduta.t = Math.min(caduta.t + dt / TEMPO_CADUTA, 1);
-        const giu = caduta.t ** 2 * (1.6 - 0.6 * caduta.t);
-        radice.rotation.x = caduta.verso * giu * Math.PI / 2;
-        radice.position.y = Math.sin(giu * Math.PI / 2) * (caduta.verso > 0 ? SPESSORE.avanti : SPESSORE.indietro);
-        radice.position.z = -caduta.verso * 0.45 * giu;
-        return giu;
     }
 }
 

@@ -75,5 +75,5 @@ export function creaPercorsi(ostacoli) {
         return tappe;
     }
 
-    return { strada, diretto };
+    return { strada, diretto, ostacoli };
 }

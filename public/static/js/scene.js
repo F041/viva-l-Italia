@@ -121,16 +121,29 @@ function creaCataste(scene, ostacoli, posti) {
     scene.add(mesh);
 }
 
-// Alberi del villaggio, poi il bosco sulle colline intorno
+// Alberi del villaggio, poi il bosco sulle colline: castagni e roveri, con i noccioli al margine.
 function posizioniAlberi() {
     const caso = creaCaso(13);
-    const posti = [[20, -20, 1.2], [-25, 5, 1.15], [8, 27, 1], [-18, 25, 1.1], [27, 3, 1], [-28, -22, 1.2], [-3, -24, 1.05], [-34, 30, 1.2], [31, -28, 1.1], [-22, 14, 0.95], [20, 36, 1.1], [-38, -6, 1.2]];
-    for (let i = 0; i < 150; i++) {
-        const angolo = caso() * Math.PI * 2;
-        const raggio = 73 + caso() * 45;
-        posti.push([Math.cos(angolo) * raggio, Math.sin(angolo) * raggio, 1.1 + caso() * 0.7]);
-    }
-    return posti;
+    const posti = [
+        [20.5, -21, 1, 'castagno'], [-25, 5, 0.95, 'castagno'], [12.5, 27.6, 0.8, 'castagno'], [-28, -22, 1.05, 'castagno'], [-3, -25, 0.9, 'castagno'], [31, -28, 1, 'castagno'], [-38, -6, 1.05, 'castagno'],
+        [-18, 26, 0.95, 'rovere'], [-34, 30, 1.1, 'rovere'], [-24, 14, 0.9, 'rovere'],
+        // Gelsi al bordo della vigna
+        [27, 3, 1, 'gelso'], [22.5, 27.5, 1.05, 'gelso'], [29, 27.7, 0.95, 'gelso'], [35.5, 27.4, 1, 'gelso'], [20, 36, 1.05, 'gelso'],
+    ];
+    const bosco = [];
+    // Tra un tronco e l'altro restano pochi metri; il sentiero esce dal paese da nord e da sud
+    const pianta = (quanti, vicino, lontano, spazio, specie) => {
+        for (let prove = 0, messi = 0; prove < quanti * 8 && messi < quanti; prove++) {
+            const angolo = caso() * Math.PI * 2, raggio = vicino + caso() * (lontano - vicino);
+            const [x, z] = [Math.cos(angolo) * raggio, Math.sin(angolo) * raggio];
+            if (Math.abs(x) < 6 || bosco.some(([a, b]) => Math.hypot(a - x, b - z) < spazio)) continue;
+            bosco.push([x, z, 0.85 + caso() * 0.4, specie()]);
+            messi++;
+        }
+    };
+    pianta(280, 69, 116, 5, () => (caso() < 0.78 ? 'castagno' : 'rovere'));
+    pianta(110, 64, 76, 2.4, () => 'nocciolo');
+    return posti.concat(bosco);
 }
 
 // Costruisce l'intera scena.

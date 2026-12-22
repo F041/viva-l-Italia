@@ -308,17 +308,16 @@ export class Enemy {
         return this.attiva && this.stato !== 'allarme' && this.group.position.distanceTo(giocatore) < metri && this.angoloVerso(giocatore) > Math.PI * 0.7;
     }
 
-    // Cade dalla parte opposta a chi l'ha colpita, se c'è posto, e resta a terra.
+    // Cade dalla parte opposta a chi l'ha colpita e resta a terra; se lì c'è un muro, dove trova posto.
     eliminate(da, esito = 'eliminata') {
         this.eliminated = true;
         this.esito = esito;
         this.awareness = 0;
         this.stato = 'pattuglia';
         this.icona.visible = false;
-        const { x, z } = this.group.position, r = this.group.rotation.y;
-        const posto = (verso) => this.percorsi.diretto({ x, z }, { x: x + Math.sin(r) * verso * 0.9, z: z + Math.cos(r) * verso * 0.9 });
-        const verso = this.angoloVerso(da) > Math.PI / 2 ? 1 : -1;
-        this.soldato.cadi(posto(verso) || !posto(-verso) ? verso : -verso);
+        const { x, z } = this.group.position, verso = Math.atan2(x - da.x, z - da.z);
+        const libero = [0, 0.8, -0.8, 1.6, -1.6, Math.PI].find((giro) => this.percorsi.diretto({ x, z }, { x: x + Math.sin(verso + giro) * 1.1, z: z + Math.cos(verso + giro) * 1.1 })) ?? 0;
+        this.soldato.cadi(new THREE.Vector3(Math.sin(verso + libero), 0, Math.cos(verso + libero)), this.percorsi.ostacoli);
     }
 }
 

@@ -27,11 +27,12 @@ let comuni = null;
 export async function caricaCase() {
     if (texture) return;
     const lettore = new THREE.TextureLoader();
-    const nomi = ['prato', 'sentiero', 'corteccia', 'intonaco', 'pietra', 'pietra-rilievo', 'coppi', 'coppi-rilievo', 'assi', 'portone', 'porta', 'finestra', 'lume', 'persiana'];
+    const nomi = ['prato', 'sentiero', 'corteccia', 'rametti', 'intonaco', 'pietra', 'pietra-rilievo', 'coppi', 'coppi-rilievo', 'assi', 'portone', 'porta', 'finestra', 'lume', 'persiana'];
     const lette = await Promise.all(nomi.map((nome) => lettore.loadAsync(`${CARTELLA}${nome}.webp`)));
     texture = Object.fromEntries(nomi.map((nome, i) => {
         lette[i].wrapS = lette[i].wrapT = THREE.RepeatWrapping;
         lette[i].anisotropy = 8;
+        if (nome === 'rametti') lette[i].premultiplyAlpha = true;
         if (!nome.endsWith('rilievo')) lette[i].colorSpace = THREE.SRGBColorSpace;
         return [nome, lette[i]];
     }));
