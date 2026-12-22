@@ -8,6 +8,7 @@ import { creaCielo, caricaCielo, ORIZZONTE } from './cielo.js';
 import { creaSuoni } from './suoni.js';
 import { ARMI, COLPO, creaArmi } from './weapon.js';
 import { apreConsole, creaConsole, creaContatore } from './console.js';
+import { creaQualita } from './qualita.js';
 
 // Velocità in metri al secondo: la partita va uguale a 60, 120 o 144 fotogrammi al secondo.
 const VELOCITA = 5;
@@ -16,6 +17,7 @@ const RALLENTA_MIRA = 0.5;
 const PRONTEZZA = 10; // quanto in fretta si prende e si perde velocità
 const CADENZA = { piedi: 2.6, accovacciato: 3.6 }; // radianti di passo per ogni metro percorso: un giro, un passo
 const SENSIBILITA = 0.0013;
+const SENSIBILITA_MIRA = 0.4; // in mira il mouse gira al 40%, con ogni arma, come nel gioco
 const INCLINAZIONE_MASSIMA = 1.22;
 const CAMPO_VISIVO = 40; // in verticale, come nel gioco
 const ALTEZZA_OCCHI = 1.67;
@@ -69,7 +71,6 @@ export async function avviaPartita({ radice, canvas, catturaMouse }) {
     const [immaginiCielo] = await Promise.all([caricaCielo(), armi.carica(), suoni.carica(), caricaCase(), caricaSoldato()]);
 
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -87,12 +88,12 @@ export async function avviaPartita({ radice, canvas, catturaMouse }) {
     const luna = new THREE.DirectionalLight(0xbcd2ff, 2);
     luna.position.copy(DIREZIONE_LUNA).multiplyScalar(60);
     luna.castShadow = true;
-    luna.shadow.mapSize.set(2048, 2048);
     Object.assign(luna.shadow.camera, { left: -50, right: 50, top: 50, bottom: -50, near: 1, far: 140 });
     luna.shadow.normalBias = 0.05;
     scene.add(luna);
 
-    const { ostacoli, coperture, enemyRoutes, suSentiero } = createPiedmontScene(scene);
+    const { ostacoli, coperture, enemyRoutes, suSentiero, erba } = createPiedmontScene(scene);
+    const qualita = creaQualita({ renderer, luna, erba, segna: (gradino) => { radice.dataset.qualita = gradino; } });
     const percorsi = creaPercorsi(ostacoli);
     const guardie = enemyRoutes.map((dati) => new Enemy(scene, dati, armi.copiaCarcano(), percorsi, { alAllarme: avvisaCompagni, alPasso: passoGuardia }));
 
@@ -153,6 +154,7 @@ export async function avviaPartita({ radice, canvas, catturaMouse }) {
         ridimensiona();
         ultimoIstante = performance.now();
         contatore.riparti();
+        qualita.riparti();
         const questa = ++partita;
         requestAnimationFrame((istante) => fotogramma(istante, questa));
     }
@@ -199,7 +201,7 @@ export async function avviaPartita({ radice, canvas, catturaMouse }) {
 
     document.addEventListener('mousemove', (e) => {
         if (!mouseCatturato()) return;
-        const sensibilita = SENSIBILITA * camera.fov / CAMPO_VISIVO;
+        const sensibilita = SENSIBILITA * THREE.MathUtils.lerp(1, SENSIBILITA_MIRA, armi.mira);
         giocatore.rotation -= e.movementX * sensibilita;
         inclina(-e.movementY * sensibilita);
     });
@@ -628,6 +630,7 @@ export async function avviaPartita({ radice, canvas, catturaMouse }) {
         avvisi.forEach((voce) => { const nascosto = voce.dataset.avviso !== avviso; if (voce.hidden !== nascosto) voce.hidden = nascosto; });
 
         cielo.position.copy(camera.position);
+        qualita.conta(istante);
         renderer.render(scene, camera);
         contatore.conta(istante);
 

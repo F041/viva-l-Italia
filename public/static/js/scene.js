@@ -150,6 +150,7 @@ function posizioniAlberi() {
 // ostacoli: scatole che fermano il giocatore e la vista delle guardie.
 // coperture: scatole che fanno ombra alla luce della luna.
 // suSentiero(x, z): da 0 a 1, quanto si cammina sulla ghiaia.
+// erba: i ciuffi, che la qualità automatica può diradare.
 export function createPiedmontScene(scene) {
     const ostacoli = [];
     const coperture = [];
@@ -159,8 +160,8 @@ export function createPiedmontScene(scene) {
     creaCataste(scene, ostacoli, [[-12.35, 17, 2.4, 1], [8.7, -10.65, 1.6, 0], [-2.85, 0.6, 2.2, 1]]);
     creaVigna(scene, ostacoli, FILARI, new THREE.MeshStandardMaterial({ map: texture.corteccia, roughness: 1 }));
     piantaAlberi(scene, ostacoli, coperture, posizioniAlberi());
-    seminaErba(scene, ostacoli, suSentiero, 9000);
+    const erba = seminaErba(scene, ostacoli, suSentiero, 9000);
 
     const enemyRoutes = RONDE.map((giro) => ({ route: giro.map(([x, z]) => ({ x, z })) }));
-    return { ostacoli, coperture, enemyRoutes, suSentiero };
+    return { ostacoli, coperture, enemyRoutes, suSentiero, erba };
 }

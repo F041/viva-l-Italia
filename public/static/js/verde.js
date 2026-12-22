@@ -387,7 +387,7 @@ export function piantaAlberi(scene, ostacoli, coperture, posti) {
     }
 }
 
-// Ciuffi d'erba, via da muri e sentieri.
+// Ciuffi d'erba, via da muri e sentieri. Sono in ordine sparso: disegnarne solo una parte dirada tutto il prato.
 export function seminaErba(scene, ostacoli, suSentiero, quanti) {
     const caso = creaCaso(3);
     const ciuffo = disegna(128, (penna, lato) => {
@@ -414,6 +414,7 @@ export function seminaErba(scene, ostacoli, suSentiero, quanti) {
     }
     mesh.receiveShadow = true;
     scene.add(mesh);
+    return mesh;
 }
 
 // Filari di vite lungo X: pali, fili e foglie. Fermano passi e sguardi.
