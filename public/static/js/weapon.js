@@ -2,12 +2,14 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { Fucile, CICLO as CICLO_FUCILE } from './fucile.js';
 import { Revolver, CICLO as CICLO_REVOLVER } from './revolver.js';
+import { Braccia } from './braccia.js';
 
 // Armi in prima persona del minigioco, versioni low poly dei modelli di gioco. Qui stanno pose, mira e rinculo;
 // i pezzi in movimento e la ricarica sono in revolver.js e fucile.js.
 // Carcano Mod. 91: 2.523 triangoli, circa 190 KB (sorgente: Blender/Carcano91_LowPoly nel repo del gioco).
 // Nagant M1895: circa 550 KB, licenza CC BY 4.0 con citazione obbligatoria (static/models/CREDITI.txt).
-// Mani e maniche: pose prese dal gioco, già nello spazio di ogni arma (mani-partigiano.glb).
+// Nagant: braccia con le ossa e i movimenti registrati nel gioco (braccia-nagant.glb, braccia.js): da lì vengono anche
+// il rinculo e l'inquadratura della ricarica. Carcano: mani in posa, nello spazio dell'arma (mani-partigiano.glb).
 // I modelli si scaricano solo quando si preme INIZIA, così non pesano sul caricamento della pagina.
 
 // Pose nello spazio della camera (X a destra, Y in alto, -Z davanti; rotazioni XYZ in gradi).
@@ -20,12 +22,11 @@ export const ARMI = {
         modello: '/static/models/nagant-m1895-lowpoly.glb',
         posa: { posizione: [0.148, -0.081, -0.61], rotazione: [0, 0, 0] },
         mira: { posizione: [0, -0.0143, -0.61], rotazione: [0.4, 0, 0], fov: 30 },
-        ricarica: { posizione: [0.05, -0.08, -0.75], rotazione: [24, 42, 42] },
         volata: [0, 0, -0.03],
         danno: 50,
         rumore: 24,
         attesa: CICLO_REVOLVER,
-        rinculo: { indietro: 0.06, alza: 13, perno: 0.22, visuale: 0.03 },
+        rinculo: { visuale: 0.03 },
         dispersione: { fianco: 0.028, mira: 0.003 },
         suono: 'nagant-sparo'
     },
@@ -67,6 +68,7 @@ const TEMPO_CAMBIO = 0.25; // per abbassare l'arma, e altrettanto per alzare l'a
 export const COLPO = { impatto: 0.24, durata: 0.62 };
 
 const MANI = '/static/models/mani-partigiano.glb';
+const BRACCIA = '/static/models/braccia-nagant.glb';
 
 const { degToRad: gradi, smoothstep, clamp, damp, lerp } = THREE.MathUtils;
 
@@ -81,7 +83,10 @@ export function creaArmi(camera, suona) {
         const gruppo = new THREE.Group();
         gruppo.visible = false;
         root.add(gruppo);
-        return { id, dati, gruppo, meccanica: null };
+        const posa = ({ rotazione }) => new THREE.Quaternion().setFromEuler(new THREE.Euler(...rotazione.map(gradi)));
+        const pose = { posa: posa(dati.posa), mira: posa(dati.mira) };
+        if (dati.ricarica) pose.ricarica = { position: new THREE.Vector3(...dati.ricarica.posizione), quaternion: posa(dati.ricarica) };
+        return { id, dati, pose, gruppo, meccanica: null };
     });
 
     let indice = 0;
@@ -97,7 +102,7 @@ export function creaArmi(camera, suona) {
     const attuale = () => armi[indice];
 
     async function carica() {
-        const mani = loader.loadAsync(MANI);
+        const mani = Promise.all([loader.loadAsync(MANI), loader.loadAsync(BRACCIA)]);
         await Promise.all(armi.map(async (arma) => {
             const { scene } = await loader.loadAsync(arma.dati.modello);
             scene.traverse((child) => {
@@ -113,8 +118,8 @@ export function creaArmi(camera, suona) {
             });
             arma.gruppo.add(scene); // il primo figlio resta l'arma nuda, che serve anche alle guardie
         }));
-        const { scene: modelloMani } = await mani;
-        modelloMani.traverse((pezzo) => {
+        const [{ scene: modelloMani }, modelloBraccia] = await mani;
+        for (const modello of [modelloMani, modelloBraccia.scene]) modello.traverse((pezzo) => {
             if (!pezzo.isMesh) return;
             pezzo.frustumCulled = false;
             pezzo.material.emissive.copy(pezzo.material.color);
@@ -123,12 +128,11 @@ export function creaArmi(camera, suona) {
         });
         const mano = (nome) => modelloMani.getObjectByName(nome);
         const [nagant, carcano] = armi;
-        const manoColpi = mano('Mano_nagant_dx').clone();
-        nagant.gruppo.add(mano('Mano_nagant_dx'));
+        nagant.gruppo.add(modelloBraccia.scene);
         carcano.gruppo.add(mano('Mano_carcano_dx'), mano('Mano_carcano_sx'));
         const pezzo = (arma) => (nome) => arma.gruppo.getObjectByName(nome);
-        nagant.meccanica = new Revolver(pezzo(nagant), pezzo(nagant)('Mano_nagant_dx'), suona);
-        carcano.meccanica = new Fucile(pezzo(carcano), pezzo(carcano)('Mano_carcano_dx'), manoColpi, suona);
+        nagant.meccanica = new Revolver(pezzo(nagant), await Braccia.da(modelloBraccia), suona);
+        carcano.meccanica = new Fucile(pezzo(carcano), pezzo(carcano)('Mano_carcano_dx'), mano('Mano_nagant_dx'), suona);
     }
 
     // Come a partita nuova.
@@ -168,6 +172,7 @@ export function creaArmi(camera, suona) {
     }
 
     const posizione = new THREE.Vector3(), appoggio = new THREE.Vector3();
+    const giro = new THREE.Quaternion(), effetti = new THREE.Euler();
 
     // bobbing: fase del passo. andatura: 0 fermo, 1 in cammino. girata: quanto gira la visuale, in radianti al secondo.
     // lato: velocità di lato, da -1 a 1.
@@ -188,7 +193,7 @@ export function creaArmi(camera, suona) {
         const m = smoothstep(mira, 0, 1), r = meccanica.posa;
 
         armi.forEach((altra) => { altra.gruppo.visible = altra === arma; });
-        meccanica.aggiorna(dt);
+        meccanica.aggiorna(dt, m);
 
         // L'arma segue la visuale con un attimo di ritardo.
         const peso = 1 - m * (1 - RITARDO.inMira);
@@ -200,7 +205,10 @@ export function creaArmi(camera, suona) {
         // Rinculo: colpo secco, ritorno morbido, con un piccolo rimbalzo.
         const q = daSparo;
         const spinta = q < 1.2 ? Math.min(q / 0.03, 1) * Math.exp(-Math.max(q - 0.03, 0) * 7) * Math.cos(Math.max(q - 0.03, 0) * 7) : 0;
-        const impennata = spinta * dati.rinculo.alza * (1 - m * 0.6);
+        // Senza numeri suoi, il rinculo è quello registrato.
+        const { indietro = 0, alza = 0, perno = 0 } = dati.rinculo;
+        const scossa = alza ? null : meccanica.rinculo(m);
+        const impennata = spinta * alza * (1 - m * 0.6);
         const dondolo = andatura * (1 - m * 0.85) * (1 - r * 0.6);
         const respiro = lerp(RESPIRO.fianco, RESPIRO.mira, m);
         const lavoro = meccanica.lavoro ?? 0;
@@ -209,18 +217,24 @@ export function creaArmi(camera, suona) {
         const carico = smoothstep(c, 0, 0.16) - smoothstep(c, 0.16, COLPO.impatto);
         const affondo = smoothstep(c, 0.16, COLPO.impatto) - smoothstep(c, COLPO.impatto + 0.06, COLPO.durata);
 
-        posizione.fromArray(dati.posa.posizione).lerp(appoggio.fromArray(dati.mira.posizione), m).lerp(appoggio.fromArray(dati.ricarica.posizione), r);
+        posizione.fromArray(dati.posa.posizione).lerp(appoggio.fromArray(dati.mira.posizione), m);
+        giro.copy(arma.pose.posa).slerp(arma.pose.mira, m);
+        if (scossa) { posizione.add(scossa.position); giro.premultiply(scossa.quaternion); }
+        const lavora = meccanica.inquadratura ?? arma.pose.ricarica;
+        posizione.lerp(lavora.position, r);
+        giro.slerp(lavora.quaternion, r);
         arma.gruppo.position.set(
             posizione.x + Math.sin(bobbing * 0.5) * DONDOLIO.lato * dondolo + Math.sin(tempo * 0.83) * respiro * 0.6 + ritardo.x * peso - ritardo.lato * 0.008 * peso - affondo * 0.1,
-            posizione.y - Math.abs(Math.cos(bobbing * 0.5)) * DONDOLIO.altezza * dondolo + Math.sin(tempo * 1.55) * respiro + ritardo.y * peso - (1 - cambio) * 0.35 - lavoro * 0.02 + carico * 0.05 + affondo * 0.06 + Math.sin(gradi(impennata)) * dati.rinculo.perno,
-            posizione.z + spinta * dati.rinculo.indietro + carico * 0.07 - affondo * 0.2
+            posizione.y - Math.abs(Math.cos(bobbing * 0.5)) * DONDOLIO.altezza * dondolo + Math.sin(tempo * 1.55) * respiro + ritardo.y * peso - (1 - cambio) * 0.35 - lavoro * 0.02 + carico * 0.05 + affondo * 0.06 + Math.sin(gradi(impennata)) * perno,
+            posizione.z + spinta * indietro + carico * 0.07 - affondo * 0.2
         );
-        const rotazione = (asse) => lerp(lerp(dati.posa.rotazione[asse], dati.mira.rotazione[asse], m), dati.ricarica.rotazione[asse], r);
-        arma.gruppo.rotation.set(
-            gradi(rotazione(0) + impennata + gira(ritardo.y) * 0.6 - (1 - cambio) * 30 + carico * 28 + affondo * 48),
-            gradi(rotazione(1) - gira(ritardo.x) + spinta * sbando * 2.5 + affondo * 25),
-            gradi(rotazione(2) + Math.sin(bobbing * 0.5) * DONDOLIO.rollio * dondolo + lavoro * 6 - ritardo.lato * 2.5 * peso + spinta * sbando * 3)
+        const sbandata = spinta * sbando * Math.min(alza, 1);
+        effetti.set(
+            gradi(impennata + gira(ritardo.y) * 0.6 - (1 - cambio) * 30 + carico * 28 + affondo * 48),
+            gradi(-gira(ritardo.x) + sbandata * 2.5 + affondo * 25),
+            gradi(Math.sin(bobbing * 0.5) * DONDOLIO.rollio * dondolo + lavoro * 6 - ritardo.lato * 2.5 * peso + sbandata * 3)
         );
+        arma.gruppo.quaternion.setFromEuler(effetti).premultiply(giro);
     }
 
     const punto = new THREE.Vector3();

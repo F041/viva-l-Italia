@@ -3,6 +3,7 @@ import * as THREE from 'three';
 // Meccanica del Nagant M1895, la stessa del gioco (WeaponRevolverRig.cs). Si spara in azione singola: dopo il colpo
 // il pollice riarma il cane, il tamburo gira di una camera e avanza contro la canna. Si ricarica un colpo alla volta:
 // sportello aperto, l'astina spinge fuori il bossolo, si infila la cartuccia, si gira il tamburo.
+// Mani e braccia ripetono i movimenti registrati nel gioco (braccia.js): per questo i tempi sono gli stessi.
 // Spazio dell'arma: volata verso -Z, Y in alto, X a destra. Gli angoli del tamburo sono in gradi, orari da dietro.
 const CAMERE = 7;
 const PASSO = 360 / CAMERE;
@@ -10,6 +11,7 @@ const SCORTA = 14;
 
 const ARMA_DA = 0.3, ARMA_IN = 0.35; // il pollice arma il cane: quando comincia e quanto impiega, in secondi
 export const CICLO = ARMA_DA + ARMA_IN;
+const A_POSTO = 0.6; // chiusa la ricarica, l'arma torna al fianco e intanto può già sparare
 
 const CANE = { gradi: 45, perno: [-0.002, -0.018] }; // perno rispetto all'origine del pezzo: Y, Z
 const AVANZA = 0.002; // il tamburo contro la canna
@@ -18,14 +20,13 @@ const SPORTELLO_A = 60; // dove sta la camera davanti allo sportello
 const ASTINA = { corsa: 0.05, giro: 60 };
 const BOSSOLO = 0.029;
 
-// Tempi della ricarica, più svelti che nel gioco.
-const T = { disarma: 0.2, sportello: 0.2, mano: 0.15, astina: 0.18, espelli: 0.34, infila: 0.56, gira: 0.12, allinea: 0.15, torna: 0.2, arma: 0.3 };
+// Tempi della ricarica, in secondi. Dentro ogni camera contano le frazioni di `espelli` e di `infila`.
+const T = { disarma: 0.2, sportello: 0.2, mano: 0.15, astina: 0.22, espelli: 0.6, infila: 1, allinea: 0.15, torna: 0.2, arma: 0.3 };
+const PRIMA_CAMERA = T.disarma + T.sportello + T.mano;
+// Dove cominciano le fasi nei movimenti registrati: 'apre' va dall'inizio al primo bossolo espulso,
+// 'carica' da un colpo infilato fino all'arma di nuovo al fianco.
 
-// Punto fra pollice e indice della mano che lavora, e come si gira quando lavora allo sportello.
-const PINZA = new THREE.Vector3(-0.012, -0.068, 0.156);
-const AL_LAVORO = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0.5, -0.8, 'YXZ'));
-const CARTUCCIERA = new THREE.Vector3(0.1, -0.17, 0.3);
-const SINISTRA_FUORI = new THREE.Vector3(-0.1, -0.3, 0.14);
+const CARTUCCIERA = new THREE.Vector3(0.0835, -0.017, 0.2595); // dove la mano prende i colpi
 
 const gradi = THREE.MathUtils.degToRad;
 const { lerp, clamp, euclideanModulo } = THREE.MathUtils;
@@ -33,8 +34,8 @@ const rampa = (t, da, a) => THREE.MathUtils.smoothstep(t, da, a);
 const scartoAngolo = (da, a) => euclideanModulo(a - da + 180, 360) - 180;
 
 export class Revolver {
-    // pezzo(nome): un pezzo del modello. mano: la destra, con le forme indice, cresta, armato. suona(nome, opzioni).
-    constructor(pezzo, mano, suona) {
+    // pezzo(nome): un pezzo del modello. braccia: Braccia. suona(nome, opzioni).
+    constructor(pezzo, braccia, suona) {
         this.suona = suona;
         const p = (nome) => {
             const oggetto = pezzo(nome);
@@ -49,16 +50,9 @@ export class Revolver {
         // camere[c]: quella che a tamburo fermo sta c posti dopo la canna, in senso orario.
         this.camere = Array.from({ length: CAMERE }, (_, c) => ({ bossolo: p(`Nagant_Bossolo_${CAMERE - c}`), palla: p(`Nagant_Palla_${CAMERE - c}`), giro: c * PASSO }));
         this.canna = new THREE.Vector3(0, this.tamburo.posto.y + this.camere[0].bossolo.posto.y, 0);
-
-        this.destra = mano;
-        this.sinistra = mano.clone();
-        this.sinistra.scale.x = -1;
-        mano.parent.add(this.sinistra);
-        this.dita = [];
-        mano.traverse((m) => { if (m.morphTargetInfluences?.length) this.dita.push(m); });
-
+        this.braccia = braccia;
         this.volante = this.camere[0].bossolo.oggetto.clone();
-        mano.parent.add(this.volante);
+        this.tamburo.oggetto.parent.add(this.volante);
         this.reset();
     }
 
@@ -67,15 +61,19 @@ export class Revolver {
         this.daScatto = Infinity; // secondi da quando è caduto il cane
         this.ciclo = false;
         this.piano = null;
-        this.posa = 0;
+        this.daRicarica = Infinity; // secondi dalla fine dell'ultima ricarica
+        this.alzata = 0;
         this.scorta = SCORTA;
         this.volo = null;
         this.camere.forEach((camera) => { camera.stato = 'viva'; });
-        this.aggiorna(0);
+        this.aggiorna(0, 0);
     }
 
     get colpi() { return this.camere.reduce((n, camera) => n + (camera.stato === 'viva'), 0); }
     get occupata() { return this.piano !== null; }
+    // Quanto l'arma è nella posa della ricarica (inquadratura), da 0 a 1.
+    get posa() { return rampa(this.alzata, 0, 1); }
+    get inquadratura() { return this.braccia.arma; }
 
     // La camera che sparerà fra k colpi.
     camera(k) { return this.camere[euclideanModulo(-(this.passi + k), CAMERE)]; }
@@ -98,7 +96,7 @@ export class Revolver {
         while (vive < CAMERE && this.camera(vive).stato === 'viva') vive++;
         const daMettere = Math.min(CAMERE - vive, this.scorta);
         const visite = [];
-        let t = T.disarma + T.sportello + T.mano;
+        let t = PRIMA_CAMERA;
         let astinaFuori = null;
         for (let k = vive; k < CAMERE; k++) {
             const camera = this.camera(k);
@@ -106,28 +104,30 @@ export class Revolver {
             if (!visita.infila && !visita.espelle) break;
             if (visita.espelle) {
                 if (astinaFuori === null) { astinaFuori = t; t += T.astina; }
-                visita.spinge = [t + 0.1 * T.espelli, t + 0.5 * T.espelli];
-                visita.indietro = t + 0.8 * T.espelli;
+                visita.spinge = [t + 0.1 * T.espelli, t + 0.45 * T.espelli];
+                visita.indietro = t + 0.72 * T.espelli;
                 t += T.espelli;
             }
+            visita.carica = t;
             if (visita.infila) {
-                visita.prende = [t, t + 0.35 * T.infila];
-                visita.porta = t + 0.65 * T.infila;
-                visita.dentro = t + 0.85 * T.infila;
+                visita.prende = [t, t + 0.25 * T.infila];
+                visita.porta = t + 0.45 * T.infila;
+                visita.dentro = t + 0.7 * T.infila;
                 t += T.infila;
             }
-            visita.gira = t;
-            visita.fine = t += T.gira;
+            visita.gira = Math.max(visita.infila ? visita.dentro : visita.indietro, lerp(visita.inizio, t, 0.75));
+            visita.fine = t;
             visite.push(visita);
         }
         const prima = this.passi * PASSO;
+        this.daRicarica = Infinity;
         this.piano = { t: 0, visite, astinaFuori, primo: prima + scartoAngolo(prima, SPORTELLO_A - visite[0].camera.giro), suoni: [] };
         this.segna(0, 'nagant-cane', 0.35);
         this.segna(T.disarma, 'nagant-sportello-apri');
         for (const visita of visite) {
             if (visita.espelle) this.segna(visita.spinge[0], 'nagant-astina');
-            if (visita.infila) this.segna(visita.porta + 0.03, 'nagant-cartuccia');
-            this.segna(visita.gira, 'nagant-tamburo');
+            if (visita.infila) this.segna(visita.dentro - 0.08, 'nagant-cartuccia');
+            if (visita !== visite.at(-1)) this.segna(visita.gira, 'nagant-tamburo');
         }
         this.concludi();
         return true;
@@ -165,7 +165,7 @@ export class Revolver {
     annulla() {
         if (this.ciclo) { this.ciclo = false; this.passi++; }
         if (this.piano) { this.piano.visite = this.piano.visite.filter((visita) => visita.fatta); this.chiudi(); }
-        this.daScatto = Infinity;
+        this.daScatto = this.daRicarica = Infinity;
     }
 
     chiudi() {
@@ -173,15 +173,14 @@ export class Revolver {
         const prossima = this.camere.findIndex((camera, c) => camera.stato === 'viva' && this.camere[euclideanModulo(c + 1, CAMERE)].stato !== 'viva');
         if (prossima >= 0) this.passi += euclideanModulo(-prossima - this.passi, CAMERE);
         this.piano = null;
-        this.posa = 0;
     }
 
-    aggiorna(dt) {
+    // mira: quanto si sta mirando, da 0 a 1.
+    aggiorna(dt, mira) {
         this.daScatto += dt;
-        const posa = { cane: 1, avanza: 1, scatto: 0.45, sportello: 0, sfila: 0, gira: 0, spinge: 0, angolo: this.passi * PASSO, lavoro: 0 };
+        this.daRicarica += dt;
+        const posa = { cane: 1, avanza: 1, scatto: 0.45, sportello: 0, sfila: 0, gira: 0, spinge: 0, angolo: this.passi * PASSO };
         const s = this.daScatto;
-        let pollice = rampa(s, 0.06, ARMA_DA) * (1 - rampa(s, CICLO + 0.02, CICLO + 0.2));
-        let armato = rampa(s, ARMA_DA, CICLO);
         for (const camera of this.camere) this.mostra(camera, camera.stato, null);
 
         if (this.piano) {
@@ -192,13 +191,7 @@ export class Revolver {
                 const [{ nome, volume }] = this.piano.suoni.splice(i, 1);
                 this.suona(nome, { volume });
             }
-            if (this.piano.t >= this.piano.durata) this.chiudi();
-            else {
-                this.ricaricando(posa);
-                const { t, arma } = this.piano;
-                pollice = rampa(t, arma - T.torna / 2, arma) * (1 - rampa(t, arma + T.arma, arma + T.arma + 0.15));
-                armato = rampa(t, arma, arma + T.arma);
-            }
+            if (this.piano.t >= this.piano.durata) { this.chiudi(); this.daRicarica = 0; } else this.ricaricando(posa);
             if (!this.piano) posa.angolo = this.passi * PASSO;
         } else if (this.ciclo) {
             const c = clamp((s - ARMA_DA) / ARMA_IN, 0, 1);
@@ -209,7 +202,7 @@ export class Revolver {
             if (c >= 1) { this.ciclo = false; this.passi++; }
         }
         this.applica(posa);
-        this.muoviDita(posa, pollice, armato);
+        this.muoviBraccia(dt, mira);
         this.vola(dt);
     }
 
@@ -218,7 +211,7 @@ export class Revolver {
         const disarmato = rampa(t, 0, T.disarma), chiuso = rampa(t, piano.chiude, piano.chiude + T.sportello);
         const armato = rampa(t, piano.arma, piano.arma + T.arma);
         posa.cane = 1 - disarmato + armato;
-        posa.scatto = 0.45 * posa.cane;
+        posa.scatto = t < T.disarma ? lerp(0.45, 1, rampa(t, 0, 0.05)) : 0.45 * armato;
         posa.avanza = 1 - disarmato + rampa(t, piano.arma + 0.75 * T.arma, piano.arma + T.arma);
         posa.sportello = rampa(t, T.disarma, T.disarma + T.sportello) * (1 - chiuso);
         if (piano.astinaFuori !== null) {
@@ -251,21 +244,9 @@ export class Revolver {
             if (visita.infila && t >= visita.prende[1] && !visita.fatta) {
                 visita.fatta = t >= visita.dentro;
                 if (visita.fatta) { camera.stato = 'viva'; this.scorta--; }
-                this.mostra(camera, 'viva', visita.fatta ? null : this.retro(camera, angolo, A).sub(this.puntoLavoro(visita, t, angolo, B)).negate());
+                this.mostra(camera, 'viva', visita.fatta ? null : this.portata(visita, t, angolo, B));
             }
         }
-
-        posa.lavoro = rampa(t, 0, T.disarma + T.sportello / 2) * (1 - rampa(t, piano.chiude + T.sportello / 2, piano.arma));
-        this.posa = rampa(t, 0, 0.35) * (1 - rampa(t, piano.chiude + T.sportello, piano.durata));
-        // Dove lavora la destra: lo sportello, poi ogni camera, l'astina da rimettere, di nuovo lo sportello.
-        const punto = C.copy(SPORTELLO);
-        visite.forEach((visita, i) => {
-            if (i === 0) punto.lerp(this.puntoLavoro(visita, t, angolo, B), rampa(t, visita.inizio - T.mano, visita.inizio));
-            else if (t >= visita.inizio - T.gira) punto.lerp(this.puntoLavoro(visita, t, angolo, B), rampa(t, visita.inizio - T.gira, visita.inizio));
-        });
-        if (piano.astinaFuori !== null) punto.lerp(TESTA_ASTINA, rampa(t, piano.astinaDentro - T.mano, piano.astinaDentro));
-        punto.lerp(SPORTELLO, rampa(t, piano.allinea, piano.chiude));
-        this.punto = punto;
     }
 
     // Fondello della camera, nello spazio dell'arma.
@@ -274,18 +255,19 @@ export class Revolver {
         return dove.set(Math.sin(a) * raggio, Math.cos(a) * raggio, bossolo.posto.z).add(this.tamburo.posto);
     }
 
-    puntoLavoro(visita, t, angolo, dove) {
-        if (!visita.infila || t < visita.prende[0]) return dove.copy(visita.espelle ? TESTA_ASTINA : CARTUCCIERA);
-        if (t < visita.prende[1]) return dove.copy(visita.espelle ? TESTA_ASTINA : CARTUCCIERA).lerp(CARTUCCIERA, rampa(t, ...visita.prende));
-        const fondello = this.retro(visita.camera, angolo, D);
-        fondello.z += (1 - rampa(t, visita.porta, visita.dentro)) * BOSSOLO * 1.15;
-        return dove.copy(CARTUCCIERA).lerp(fondello, rampa(t, visita.prende[1], visita.porta));
+    // Di quanto la cartuccia fra le dita è lontana dalla sua camera: dalla cartucciera al fondello, poi scivola dentro.
+    portata({ camera, prende, porta, dentro }, t, angolo, dove) {
+        const k = rampa(t, prende[1], porta);
+        this.retro(camera, angolo, dove).z += BOSSOLO / 2; // le dita spingono da dietro
+        dove.subVectors(CARTUCCIERA, dove).multiplyScalar(1 - k);
+        dove.z += k * (1 - rampa(t, porta, dentro)) * BOSSOLO * 1.1;
+        return dove;
     }
 
     // Bossolo e palla di una camera. spostati: di quanto, nello spazio dell'arma.
     mostra({ bossolo, palla }, stato, spostati) {
         bossolo.oggetto.visible = stato !== 'vuota';
-        palla.oggetto.visible = stato === 'viva';
+        palla.oggetto.visible = stato === 'viva' && !spostati; // la palla del Nagant è tutta dentro il bossolo: in mano non si vede
         // I pezzi girano col tamburo: lo spostamento va riportato nel suo spazio.
         if (spostati) A.set(spostati.x ?? 0, spostati.y ?? 0, spostati.z).applyAxisAngle(ASSE_Z, -this.tamburo.oggetto.rotation.z);
         else A.set(0, 0, 0);
@@ -295,7 +277,7 @@ export class Revolver {
 
     espelli(angolo, camera) {
         this.retro(camera, angolo, this.volante.position).z += BOSSOLO;
-        this.volo = { t: 0, x: 0.35 + Math.random() * 0.2, y: 0.25, z: 0.25 };
+        this.volo = { t: 0, x: 0.9 + Math.random() * 0.2, y: 0, z: 0.5 };
     }
 
     vola(dt) {
@@ -303,7 +285,7 @@ export class Revolver {
         volante.visible = volo !== null && volo.t < 0.6;
         if (!volante.visible) return;
         volo.t += dt;
-        volo.y -= 5 * dt;
+        volo.y -= 9.8 * dt;
         volante.position.x += volo.x * dt;
         volante.position.y += volo.y * dt;
         volante.position.z += volo.z * dt;
@@ -330,26 +312,34 @@ export class Revolver {
         this.astina.oggetto.position.z -= ASTINA.corsa * (sfila - spinge);
     }
 
-    muoviDita({ lavoro }, pollice, armato) {
-        const s = this.daScatto;
-        // Di solito l'indice sta appoggiato; preme allo sparo e chiude la pinza sulle cartucce.
-        const indice = Math.max(s < 0.25 ? 1 - rampa(s, 0.08, 0.25) : 0, lavoro);
-        for (const pelle of this.dita) {
-            pelle.morphTargetInfluences[0] = indice;
-            pelle.morphTargetInfluences[1] = pollice * (1 - armato);
-            pelle.morphTargetInfluences[2] = pollice * armato;
+    // Le braccia al punto giusto della registrazione, qualunque camera si stia caricando.
+    muoviBraccia(dt, mira) {
+        const { piano, braccia } = this;
+        let alza = piano !== null;
+        if (piano) {
+            const [tratto, t] = this.fase(piano);
+            braccia.mostra(tratto, t, dt);
+        } else if (this.daRicarica < A_POSTO && this.daScatto > this.daRicarica) {
+            braccia.mostra('carica', braccia.durata('carica') - A_POSTO + this.daRicarica, dt);
+            alza = this.daRicarica < A_POSTO / 2;
+        } else {
+            braccia.mostra('sparo', this.daScatto, dt, 'sparoInMira', mira);
         }
-        // In ricarica la sinistra prende l'impugnatura e la destra lavora al tamburo.
-        this.sinistra.visible = lavoro > 0.001;
-        this.sinistra.position.copy(SINISTRA_FUORI).multiplyScalar(1 - rampa(lavoro, 0, 0.6));
-        this.destra.quaternion.identity().slerp(AL_LAVORO, rampa(lavoro, 0.25, 1));
-        this.destra.position.set(0, 0, 0);
-        if (lavoro > 0) this.destra.position.lerp(A.copy(this.punto).sub(D.copy(PINZA).applyQuaternion(this.destra.quaternion)), rampa(lavoro, 0.25, 1));
+        this.alzata = clamp(this.alzata + (alza ? dt : -dt) / 0.3, 0, 1);
+    }
+
+    // Sparo: di quanto si sposta l'arma, come nel gioco.
+    rinculo(mira) { return this.braccia.rinculo(mira > 0.5 ? 'sparoInMira' : 'sparo', this.daScatto); }
+
+    fase({ t, visite, astinaFuori, astinaDentro }) {
+        if (t >= astinaDentro) return ['carica', T.infila + t - astinaDentro + (astinaFuori === null ? T.astina : 0)];
+        const visita = visite.findLast(({ inizio }) => t >= inizio);
+        if (!visita) return ['apre', t];
+        if (visita.infila && t >= visita.carica) return ['carica', t - visita.carica];
+        // Il bossolo esce sempre come dalla prima camera, dove l'astina è già fuori dopo T.astina.
+        return ['apre', PRIMA_CAMERA + t - visita.inizio + (visita.inizio === astinaFuori ? 0 : T.astina)];
     }
 }
 
-const [A, B, C, D] = [0, 1, 2, 3].map(() => new THREE.Vector3());
+const [A, B] = [0, 1].map(() => new THREE.Vector3());
 const ASSE_Z = new THREE.Vector3(0, 0, 1);
-const SPORTELLO = new THREE.Vector3(0.022, -0.02, 0.178);
-// La testa dell'astina quando è girata verso lo sportello.
-const TESTA_ASTINA = new THREE.Vector3(0.014, -0.008, 0.06);

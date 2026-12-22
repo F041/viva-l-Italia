@@ -19,6 +19,11 @@ milite-brigata-nera.glb
 mani-partigiano.glb
   Mani: UMA "Human 3.0", licenza MIT. Maniche: realizzate per Viva l'Italia. Tutti i diritti riservati.
 
+braccia-nagant.glb
+  Braccia e scheletro: UMA "Human 3.0", licenza MIT. Maniche e movimenti: realizzati per Viva l'Italia.
+  Tutti i diritti riservati.
+  Modifiche: geometria ridotta alle sole braccia, texture ridotte.
+
 Licenza di UMA
 --------------
 The MIT License (MIT)
